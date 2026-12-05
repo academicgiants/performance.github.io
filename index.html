@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Analytics Suite - Multi-School Intelligence Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B132B; color: #FFFFFF; }
+        .glass-panel { background: rgba(28, 37, 65, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(58, 80, 107, 0.55); }
+        .glass-card { background: linear-gradient(135deg, rgba(28, 37, 65, 0.92) 0%, rgba(11, 19, 43, 0.96) 100%); backdrop-filter: blur(12px); border: 1px solid rgba(255, 0, 127, 0.28); }
+        .glow-pink { box-shadow: 0 0 25px rgba(255, 0, 127, 0.35); }
+        .glow-pink-sm { box-shadow: 0 0 12px rgba(255, 0, 127, 0.25); }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0B132B; }
+        ::-webkit-scrollbar-thumb { background: #3A506B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF007F; }
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            body { background: white !important; color: black !important; margin: 0 !important; padding: 0 !important; }
+            body * { visibility: hidden; }
+            #reportcard-modal, #reportcard-modal * { visibility: visible; }
+            #reportcard-modal {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            #reportcard-print-area {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-glass { background: white !important; border: none !important; color: black !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="h-full overflow-y-auto antialiased selection:bg-[#FF007F] selection:text-white flex flex-col">
+
+    <!-- Notification Toast -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-[140] hidden max-w-sm glass-panel border-[#FF007F]/60 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-start gap-3.5 transition-all duration-300">
+        <div class="bg-[#FF007F]/20 text-[#FF007F] p-2 rounded-xl shrink-0 mt-0.5 shadow-inner">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="flex-1 text-xs leading-relaxed font-semibold" id="toast-message">Notification</div>
+        <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <!-- Custom Confirmation Dialog Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-[130] hidden bg-[#0B132B]/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center gap-3 text-rose-400">
+                <div class="p-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/30">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-base font-black text-white" id="confirm-modal-title">Confirm Action</h3>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed" id="confirm-modal-text">Are you sure you want to proceed?</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-300 border border-[#3A506B] cursor-pointer">Cancel</button>
+                <button type="button" id="confirm-modal-yes-btn" class="px-5 py-2.5 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-500 text-white shadow-lg cursor-pointer">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTHENTICATION PORTAL -->
+    <div id="auth-portal-overlay" class="fixed inset-0 z-[110] bg-[#0B132B]/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl space-y-6 border border-[#FF007F]/40 glow-pink my-auto">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF007F] to-rose-400 text-white flex items-center justify-center mx-auto font-black text-xl shadow-lg shadow-[#FF007F]/30">AG</div>
+                <h2 class="text-xl font-black text-white">Science Analytics Suite</h2>
+                <p class="text-xs text-slate-400">Multi-School Continuous Science Intelligence Platform</p>
+                <p class="text-[10px] text-amber-300/90 font-bold uppercase tracking-wider pt-1">Designed &amp; Programmed by 0751341896 SURGEON</p>
+            </div>
+
+            <!-- Login Mode Tabs -->
+            <div class="flex bg-[#0B132B] p-1.5 rounded-2xl border border-[#3A506B] text-xs font-bold shadow-inner">
+                <button type="button" id="auth-tab-learner" onclick="switchAuthMode('learner')" class="flex-1 py-2.5 rounded-xl bg-[#FF007F] text-white transition cursor-pointer shadow">Learner Portal</button>
+                <button type="button" id="auth-tab-teacher" onclick="switchAuthMode('teacher')" class="flex-1 py-2.5 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">Teacher Admin</button>
+            </div>
+
+            <!-- Learner Login Form -->
+            <form id="form-login-learner" onsubmit="handleLearnerLogin(event)" class="space-y-4">
+                <p class="text-xs text-slate-300 font-medium">Log in with your full name, class, school, and unique 6-character access code assigned by your science teacher.</p>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-1.5">Learner Full Name</label>
+                    <input type="text" id="learner-login-name" required placeholder="e.g. Namukasa Joan" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F] shadow-inner">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-1.5">Class Level</label>
+                    <select id="learner-login-class" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F] shadow-inner">
+                        <option value="S.4 O-Level">S.4 O-Level</option>
+                        <option value="S.5 A-Level">S.5 A-Level</option>
+                        <option value="S.6 A-Level" selected>S.6 A-Level</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-1.5">School Institution</label>
+                    <select id="learner-login-school" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F] shadow-inner">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-1.5">6-Character Access Code</label>
+                    <input type="text" id="learner-login-code" required maxlength="6" placeholder="e.g. A7K9M2" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white uppercase font-mono tracking-widest text-center focus:outline-none focus:border-[#FF007F] shadow-inner">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-[#FF007F] to-rose-500 hover:from-rose-500 hover:to-[#FF007F] text-white font-black py-3.5 rounded-2xl transition text-xs shadow-xl shadow-[#FF007F]/30 cursor-pointer active:scale-[0.99]">
+                    Access My Report
+                </button>
+            </form>
+
+            <!-- Teacher Admin Login Form -->
+            <form id="form-login-teacher" onsubmit="handleTeacherLogin(event)" class="space-y-4 hidden">
+                <p class="text-xs text-slate-300 font-medium">Enter your authorized Teacher Admin or Master Access Passcode to unlock your school science dashboard.</p>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-1.5">Authorized Access Passcode</label>
+                    <input type="password" id="teacher-login-code-input" required autocomplete="off" placeholder="Enter private passcode..." class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3.5 text-xs text-white text-center tracking-widest font-mono focus:outline-none focus:border-[#FF007F] shadow-inner">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-[#FF007F] to-rose-500 hover:from-rose-500 hover:to-[#FF007F] text-white font-black py-3.5 rounded-2xl transition text-xs shadow-xl shadow-[#FF007F]/30 cursor-pointer active:scale-[0.99]">
+                    Authorize Teacher Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Synchronous Pre-Paint Session Check: Prevents Login Flash on Refresh -->
+    <script>
+        (function() {
+            try {
+                let raw = null;
+                try { raw = localStorage.getItem('sas_active_session_v3'); } catch (e) {}
+                if (!raw) {
+                    try { raw = sessionStorage.getItem('sas_active_session_v3'); } catch (e) {}
+                }
+                if (!raw && window.name && window.name.startsWith('SAS_SESSION:')) {
+                    raw = window.name.slice('SAS_SESSION:'.length);
+                }
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && (parsed.role === 'teacher' || parsed.role === 'learner')) {
+                        const authOverlay = document.getElementById('auth-portal-overlay');
+                        if (authOverlay) authOverlay.classList.add('hidden');
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- BOSS ADMIN MASTER CONTROL MODAL -->
+    <div id="boss-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl space-y-6 border border-amber-500/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-500/20 text-amber-400 p-2.5 rounded-2xl border border-amber-500/30">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Boss Admin Master Control</h3>
+                        <p class="text-[11px] text-slate-400">Assign multi-school teacher admins &amp; monitor platform metrics</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('boss-modal')" class="text-slate-400 hover:text-white cursor-pointer p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Global Metrics Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div class="bg-[#0B132B] border border-[#3A506B] p-4 rounded-2xl space-y-1">
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Total Active Learners</span>
+                    <h4 id="boss-stat-learners" class="text-2xl font-black text-white font-mono">0</h4>
+                </div>
+                <div class="bg-[#0B132B] border border-[#3A506B] p-4 rounded-2xl space-y-1">
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Authorized Teacher Admins</span>
+                    <h4 id="boss-stat-teachers" class="text-2xl font-black text-[#FF007F] font-mono">0</h4>
+                </div>
+                <div class="bg-[#0B132B] border border-[#3A506B] p-4 rounded-2xl space-y-1">
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Active Institutions</span>
+                    <h4 id="boss-stat-schools" class="text-2xl font-black text-emerald-400 font-mono">0</h4>
+                </div>
+            </div>
+
+            <!-- Teacher Authorization Form -->
+            <div class="bg-[#0B132B]/90 border border-[#3A506B] p-4 sm:p-5 rounded-2xl space-y-4">
+                <h4 class="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-4 h-4"></i> Authorize Teacher Admin &amp; Assign Schools
+                </h4>
+                <form onsubmit="handleCreateTeacher(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Teacher Admin Full Name</label>
+                        <input type="text" id="new-teacher-name" required placeholder="e.g. Tr. Kato Godfrey" class="w-full bg-[#1C2541] border border-[#3A506B] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF007F]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Assign School Institutions (Select one or multiple)</label>
+                        <div id="boss-teacher-schools-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#1C2541] border border-[#3A506B] p-3 rounded-xl max-h-36 overflow-y-auto"></div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Teacher Admin Access Code</label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="new-teacher-code" required placeholder="Click Generate Code..." class="flex-1 bg-[#1C2541] border border-[#3A506B] rounded-xl px-3.5 py-2.5 text-xs text-amber-300 font-mono font-black tracking-widest uppercase text-center focus:outline-none focus:border-amber-400">
+                            <button type="button" onclick="generateTeacherAdminCode()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold px-4 py-2.5 rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Generate
+                            </button>
+                            <button type="submit" class="bg-gradient-to-r from-[#FF007F] to-rose-500 hover:from-rose-500 hover:to-[#FF007F] text-white font-black px-5 py-2.5 rounded-xl text-xs transition cursor-pointer shadow-lg shrink-0">
+                                Authorize
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Active Teachers Roster -->
+            <div class="space-y-2.5">
+                <span class="text-xs font-extrabold text-slate-300 uppercase tracking-wider">Authorized Teacher Admins &amp; Access Codes</span>
+                <div id="boss-teacher-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-[#3A506B]">
+                <button type="button" onclick="closeModal('boss-modal')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-300 border border-[#3A506B] cursor-pointer">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- School Manager Modal -->
+    <div id="school-manager-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-6 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#FF007F]/20 text-[#FF007F] p-2.5 rounded-2xl border border-[#FF007F]/30">
+                        <i data-lucide="school" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Custom School Manager</h3>
+                        <p class="text-[11px] text-slate-400">Add institutions instantly synced to Boss Admin</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('school-manager-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddSchool(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-2">New Institution Name</label>
+                    <div class="flex gap-3">
+                        <input type="text" id="new-school-name" required placeholder="e.g. St. Mary's Kitende" class="flex-1 bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F]">
+                        <button type="submit" class="bg-[#FF007F] hover:bg-[#e0006e] text-white font-black px-5 py-3 rounded-2xl text-xs transition cursor-pointer shadow-lg shrink-0">Add School</button>
+                    </div>
+                </div>
+            </form>
+            <div class="space-y-3 pt-2">
+                <p class="text-xs font-extrabold text-slate-400">Active Global Institutions:</p>
+                <div id="school-list-container" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeModal('school-manager-modal')" class="px-5 py-3 rounded-2xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-300 border border-[#3A506B] cursor-pointer">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBJECT MANAGER MODAL -->
+    <div id="subject-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-6 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#FF007F]/20 text-[#FF007F] p-2.5 rounded-2xl border border-[#FF007F]/30">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Dynamic Subject Manager</h3>
+                        <p class="text-[11px] text-slate-400">Add, edit, or delete active subjects/papers instantly synced to Boss Admin</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('subject-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddSubject(event)" class="space-y-3 bg-[#0B132B] p-4 rounded-2xl border border-[#3A506B]">
+                <h4 class="text-xs font-black text-[#FF007F] uppercase tracking-wider">+ Add New Subject / Paper</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" id="new-sub-code" required placeholder="Code (e.g. P530/1)" class="bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="new-sub-name" required placeholder="Subject Name" class="bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white sm:col-span-2">
+                </div>
+                <button type="submit" class="w-full bg-[#FF007F] hover:bg-[#e0006e] text-white font-black py-2.5 rounded-xl text-xs transition cursor-pointer shadow">Save Subject</button>
+            </form>
+            <div class="space-y-3">
+                <p class="text-xs font-extrabold text-slate-300">Active Curriculum Subjects &amp; Papers:</p>
+                <div id="subject-list-container" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="flex justify-end pt-2 border-t border-[#3A506B]">
+                <button type="button" onclick="closeModal('subject-modal')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-300 border border-[#3A506B] cursor-pointer">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXAMINATION SET MANAGER MODAL -->
+    <div id="examset-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-6 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#FF007F]/20 text-[#FF007F] p-2.5 rounded-2xl border border-[#FF007F]/30">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Dynamic Examination Set Manager</h3>
+                        <p class="text-[11px] text-slate-400">Add, edit, or delete exam sets (BOT, MOT, EOT, Mocks, Practicals)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('examset-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddExamSet(event)" class="space-y-3 bg-[#0B132B] p-4 rounded-2xl border border-[#3A506B]">
+                <h4 class="text-xs font-black text-[#FF007F] uppercase tracking-wider">+ Add Examination Set</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" id="new-es-code" required placeholder="Set Code (e.g. BOT-T3)" class="bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="new-es-name" required placeholder="Set Title (e.g. Beginning of Term III)" class="bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white sm:col-span-2">
+                </div>
+                <button type="submit" class="w-full bg-[#FF007F] hover:bg-[#e0006e] text-white font-black py-2.5 rounded-xl text-xs transition cursor-pointer shadow">Save Examination Set</button>
+            </form>
+            <div class="space-y-3">
+                <p class="text-xs font-extrabold text-slate-300">Active Examination Sets:</p>
+                <div id="examset-list-container" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="flex justify-end pt-2 border-t border-[#3A506B]">
+                <button type="button" onclick="closeModal('examset-modal')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-300 border border-[#3A506B] cursor-pointer">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grading Criteria Manager Modal -->
+    <div id="grading-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-6 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#FF007F]/20 text-[#FF007F] p-2.5 rounded-2xl border border-[#FF007F]/30">
+                        <i data-lucide="award" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Custom Grading Criteria Manager</h3>
+                        <p class="text-[11px] text-slate-400">Configure exact percentage boundaries, grade labels, and number of tiers</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('grading-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 bg-[#0B132B] p-3 rounded-2xl border border-[#3A506B] text-xs">
+                <span class="font-bold text-slate-300 mr-2">Presets:</span>
+                <button type="button" onclick="applyGradingPreset('uneb')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-slate-200 cursor-pointer">UNEB (D1–F9)</button>
+                <button type="button" onclick="applyGradingPreset('ae')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-slate-200 cursor-pointer">Letter (A–E)</button>
+                <button type="button" onclick="applyGradingPreset('af')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-slate-200 cursor-pointer">Letter (A–F)</button>
+            </div>
+
+            <div class="space-y-3 max-h-64 overflow-y-auto pr-1" id="grading-criteria-list"></div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-[#3A506B]">
+                <button type="button" onclick="addGradingRow()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">+ Add Grade Tier</button>
+                <button type="button" onclick="saveGradingCriteria()" class="px-6 py-3 rounded-2xl text-xs font-black bg-[#FF007F] hover:bg-[#e0006e] text-white shadow-lg cursor-pointer">Save Criteria</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Comment Modal -->
+    <div id="comment-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <h3 class="text-base font-black text-white">Teacher Commentary</h3>
+                <button type="button" onclick="closeModal('comment-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSaveComment(event)" class="space-y-4">
+                <input type="hidden" id="comment-student-id">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-1.5" id="comment-modal-learner-name">Learner Feedback</label>
+                    <textarea id="input-teacher-comment" rows="4" required placeholder="Write constructive feedback regarding practical lab skills..." class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl p-4 text-xs text-white focus:outline-none focus:border-[#FF007F]"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('comment-modal')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-300 border border-[#3A506B] cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-black bg-[#FF007F] hover:bg-[#e0006e] text-white shadow-lg cursor-pointer">Save Comment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Examination Sets & Scores Breakdown Modal -->
+    <div id="analysis-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-6 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#FF007F]/20 text-[#FF007F] flex items-center justify-center font-black text-sm" id="modal-avatar-init">SN</div>
+                    <div>
+                        <h3 id="modal-analysis-name" class="text-base font-black text-white">Learner Name</h3>
+                        <p id="modal-analysis-meta" class="text-[11px] text-slate-400">Class &amp; School</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('analysis-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Log Examination Set Score Form -->
+            <div id="log-exam-form-box" class="bg-[#0B132B] border border-[#3A506B] p-4 rounded-2xl space-y-3 no-print">
+                <h4 class="text-xs font-black text-[#FF007F] uppercase tracking-wider">+ Enter Exam Set Scores (BOT, EOT, etc.)</h4>
+                <form onsubmit="handleAddExamSetScore(event)" class="space-y-3">
+                    <input type="hidden" id="exam-student-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 font-bold mb-1">Select Examination Set</label>
+                            <select id="exam-set-select" required class="w-full bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 font-bold mb-1">Select Subject / Paper</label>
+                            <select id="exam-sub-select" required class="w-full bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="number" id="exam-score-val" min="0" max="100" required placeholder="Score (%)" class="flex-1 bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white font-mono">
+                        <button type="submit" class="bg-[#FF007F] hover:bg-[#e0006e] text-white font-black px-6 py-2 rounded-xl text-xs transition cursor-pointer shadow">Save Set Score</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="space-y-3">
+                <h4 class="text-xs font-extrabold text-slate-300 uppercase tracking-wider">Exam Set Scores History &amp; Progress</h4>
+                <div class="overflow-x-auto max-h-52">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-[#0B132B] text-slate-400 uppercase font-extrabold">
+                            <tr>
+                                <th class="p-3">Examination Set</th>
+                                <th class="p-3">Subject / Paper</th>
+                                <th class="p-3">Score (%)</th>
+                                <th class="p-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exam-sets-history-tbody" class="divide-y divide-[#3A506B]/50"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeModal('analysis-modal')" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#FF007F] text-white cursor-pointer shadow">Close Modal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Report Card Modal -->
+    <div id="reportcard-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-6 overflow-y-auto">
+        <div class="w-full max-w-4xl my-auto space-y-3">
+            <!-- Modal Top Action Bar (Hidden on Print) -->
+            <div class="flex items-center justify-between bg-[#1C2541] border border-[#3A506B] px-4 py-3 rounded-2xl shadow-xl no-print">
+                <span class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="file-check" class="w-4 h-4 text-[#FF007F]"></i> Official Academic Report Preview
+                </span>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="window.print()" class="bg-[#FF007F] hover:bg-[#e0006e] text-white px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow">
+                        <i data-lucide="printer" class="w-4 h-4"></i> Print Report Card
+                    </button>
+                    <button type="button" onclick="closeModal('reportcard-modal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-200 border border-[#3A506B] cursor-pointer">
+                        Close
+                    </button>
+                </div>
+            </div>
+
+            <!-- Crisp White-Paper Official Academic Document -->
+            <div class="bg-white text-black rounded-xl sm:rounded-none shadow-2xl p-5 sm:p-8 border border-slate-300 font-sans text-[11px] leading-snug print-glass" id="reportcard-print-area">
+                
+                <!-- 1. Header Banner -->
+                <div class="flex items-center justify-between gap-4 pb-3 border-b-2 border-black">
+                    <!-- Left: School Crest Emblem -->
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 border-2 border-black rounded-full flex flex-col items-center justify-center p-1 text-center shrink-0 bg-slate-50">
+                        <svg viewBox="0 0 64 64" class="w-11 h-11 text-black" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M12 10h40v22c0 13-20 22-20 22S12 45 12 32V10z" fill="#f8fafc"/>
+                            <path d="M20 22h24M20 29h24M32 15v26" stroke-width="1.8"/>
+                            <circle cx="32" cy="26" r="6" fill="white"/>
+                        </svg>
+                        <span class="text-[7px] font-black tracking-widest uppercase leading-none mt-0.5" id="rc-crest-initials">AG</span>
+                    </div>
+
+                    <!-- Center: Official Academic Document & School Name -->
+                    <div class="text-center flex-1 space-y-0.5">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-700">OFFICIAL ACADEMIC DOCUMENT</p>
+                        <h2 class="text-lg sm:text-2xl font-black tracking-tight uppercase text-black" id="rc-school-name">KABUWOKO SECONDARY SCHOOL</h2>
+                        <p class="text-[10px] font-semibold text-slate-700" id="rc-school-contact">Department of Sciences &amp; Academic Registry • Tel: 0751341896 • scienceanalytics@school.ac.ug</p>
+                    </div>
+
+                    <!-- Right: Student Photo Silhouette Box -->
+                    <div class="w-16 h-20 sm:w-20 sm:h-24 border border-black bg-slate-100 flex flex-col items-center justify-end overflow-hidden shrink-0">
+                        <svg viewBox="0 0 64 64" class="w-14 h-14 text-slate-700" fill="currentColor">
+                            <circle cx="32" cy="22" r="11"/>
+                            <path d="M12 58c0-11 9-18 20-18s20 7 20 18H12z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 2. Dashed Title Box -->
+                <div class="my-3 flex justify-center">
+                    <div class="border-2 border-dashed border-black px-6 py-1.5 text-center bg-slate-50/70">
+                        <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-black" id="rc-report-banner-title">A-LEVEL STUDENT REPORT — TERM 3 - 2026</h3>
+                    </div>
+                </div>
+
+                <!-- 3. Student Metadata Grid -->
+                <table class="w-full border-collapse border border-black text-[10px] sm:text-[11px] mb-2">
+                    <tbody>
+                        <tr class="border-b border-black">
+                            <td class="border-r border-black p-1.5 w-1/3">
+                                <span class="block text-[9px] font-bold uppercase text-slate-600">STUDENT NAME</span>
+                                <span id="rc-name" class="font-black uppercase text-black text-xs">NAMUKASA JOAN</span>
+                            </td>
+                            <td class="border-r border-black p-1.5 w-1/6">
+                                <span class="block text-[9px] font-bold uppercase text-slate-600">GENDER</span>
+                                <span id="rc-gender" class="font-black uppercase text-black">FEMALE</span>
+                            </td>
+                            <td class="border-r border-black p-1.5 w-1/4">
+                                <span class="block text-[9px] font-bold uppercase text-slate-600">CLASS</span>
+                                <span id="rc-class" class="font-black uppercase text-black">S.6 A-LEVEL</span>
+                            </td>
+                            <td class="p-1.5 w-1/4">
+                                <span class="block text-[9px] font-bold uppercase text-slate-600">TERM / YEAR</span>
+                                <span class="font-black text-black">Term 3 / 2026</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="border-r border-black p-1.5">
+                                <span class="block text-[9px] font-bold uppercase text-slate-600">ACCESS / PAYMENT CODE</span>
+                                <span id="rc-code" class="font-mono font-black text-black text-xs tracking-wider">A7K9M2</span>
+                            </td>
+                            <td colspan="2" class="p-1.5">
+                                <span class="block text-[9px] font-bold uppercase text-slate-600">ASSESSMENT STANDING</span>
+                                <span id="rc-aggregate" class="font-black uppercase text-black">85.0% (GRADE A — EXCEPTIONAL)</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Combination Bar -->
+                <div class="border border-black bg-slate-100 px-2.5 py-1 mb-3 text-[10px] font-bold text-black" id="rc-combination-bar">
+                    Combination: Biology P530 | Chemistry P525 | Physics P510
+                </div>
+
+                <!-- 4. Academic Performance Table -->
+                <div class="mb-3 overflow-x-auto">
+                    <div class="bg-slate-800 text-white font-black uppercase text-[10px] px-2.5 py-1 tracking-wider border border-b-0 border-black">
+                        ACADEMIC PERFORMANCE
+                    </div>
+                    <table class="w-full border-collapse border border-black text-[10px] text-black">
+                        <thead id="rc-perf-thead" class="bg-slate-200 font-black uppercase text-center">
+                            <!-- Dynamically populated with MOT (P1, P2) & EOT (P1, P2) -->
+                        </thead>
+                        <tbody id="rc-perf-tbody" class="divide-y divide-black">
+                            <!-- Dynamically populated subject rows -->
+                        </tbody>
+                        <tfoot id="rc-perf-tfoot" class="bg-slate-100 font-black border-t-2 border-black">
+                            <!-- Grand Total Points & Term Dates -->
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- 5. NCDC / UNEB Competency-Based Grading Scale -->
+                <div class="mb-3">
+                    <div class="bg-slate-800 text-white font-black uppercase text-[10px] px-2.5 py-1 tracking-wider border border-b-0 border-black">
+                        A-LEVEL GRADING SCALE — NEW COMPETENCY-BASED CURRICULUM (NCDC/UNEB 2025)
+                    </div>
+                    <table class="w-full border-collapse border border-black text-[10px] text-center text-black">
+                        <thead class="bg-slate-200 font-black">
+                            <tr class="border-b border-black">
+                                <th class="border-r border-black py-1 px-2">Grade</th>
+                                <th class="border-r border-black py-1 px-2">Range</th>
+                                <th class="border-r border-black py-1 px-2">Level</th>
+                                <th class="py-1 px-2">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-black font-semibold">
+                            <tr>
+                                <td class="border-r border-black py-0.5 font-black">A</td>
+                                <td class="border-r border-black py-0.5">79 - 100</td>
+                                <td class="border-r border-black py-0.5">Exceptional</td>
+                                <td class="py-0.5 font-black">5</td>
+                            </tr>
+                            <tr>
+                                <td class="border-r border-black py-0.5 font-black">B</td>
+                                <td class="border-r border-black py-0.5">69 - 79</td>
+                                <td class="border-r border-black py-0.5">Outstanding</td>
+                                <td class="py-0.5 font-black">4</td>
+                            </tr>
+                            <tr>
+                                <td class="border-r border-black py-0.5 font-black">C</td>
+                                <td class="border-r border-black py-0.5">49 - 69</td>
+                                <td class="border-r border-black py-0.5 uppercase">SATISFACTORY</td>
+                                <td class="py-0.5 font-black">3</td>
+                            </tr>
+                            <tr>
+                                <td class="border-r border-black py-0.5 font-black">D</td>
+                                <td class="border-r border-black py-0.5">29 - 49</td>
+                                <td class="border-r border-black py-0.5 uppercase">MODERATE</td>
+                                <td class="py-0.5 font-black">2</td>
+                            </tr>
+                            <tr>
+                                <td class="border-r border-black py-0.5 font-black">E</td>
+                                <td class="border-r border-black py-0.5">0 - 29</td>
+                                <td class="border-r border-black py-0.5 uppercase">BASIC</td>
+                                <td class="py-0.5 font-black">1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="border border-t-0 border-black bg-slate-50 px-2.5 py-1 text-[9px] text-slate-800 leading-tight">
+                        <strong>Note:</strong> Principal subjects attract max 5 pts each; subsidiary subjects (GP, ICT, Sub-Math) attract max 1 pt each. Grand total is out of 17 points. For subsidiary subjects grades A, B, C, D (50% and above) = 1 point; grade E (below 50%) = 0 point.
+                    </div>
+                </div>
+
+                <!-- 6. Comments & Official Signatures / Stamp Section -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <!-- Class Teacher's Comment Box -->
+                    <div class="border border-black p-2.5 flex flex-col justify-between min-h-[115px]">
+                        <div>
+                            <h4 class="text-[10px] font-black uppercase text-black mb-1">CLASS TEACHER'S COMMENT</h4>
+                            <p id="rc-comment" class="text-[10px] text-slate-900 leading-snug">Fair attempt, adjust your reading, concentration and research for better scores across all subject papers next term.</p>
+                        </div>
+                        <div class="pt-4 mt-2 flex items-end justify-between text-[10px]">
+                            <span class="font-bold">Signature: <span class="inline-block border-b border-black w-28 ml-1"></span></span>
+                            <span class="text-[9px] font-bold text-slate-600" id="rc-teacher-sign">Tr. Sembusi Muhamad</span>
+                        </div>
+                    </div>
+
+                    <!-- Headteacher's Comment & Official Stamp Box -->
+                    <div class="border border-black p-2.5 flex flex-col justify-between min-h-[115px] relative">
+                        <div>
+                            <h4 class="text-[10px] font-black uppercase text-black mb-1">HEADTEACHER'S COMMENT</h4>
+                            <p id="rc-headteacher-comment" class="text-[10px] text-slate-900 leading-snug">Fair performance. Work harder, improve your concentration, reading and research for better results next term.</p>
+                        </div>
+                        <div class="pt-4 mt-2 flex items-end justify-between text-[10px]">
+                            <span class="font-bold">Signature: <span class="inline-block border-b border-black w-28 ml-1"></span></span>
+                            <div class="w-14 h-12 border border-dashed border-slate-500 flex items-center justify-center text-center text-[7px] font-bold uppercase text-slate-500 leading-tight p-0.5">
+                                OFFICIAL SCHOOL STAMP
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Validation Notice -->
+                <div class="text-center pt-1 border-t border-black space-y-0.5">
+                    <p class="text-[10px] font-black uppercase tracking-wider text-black">NOT VALID WITHOUT OFFICIAL STAMP &amp; SIGNATURE</p>
+                    <p class="text-[9px] text-slate-600 font-semibold" id="rc-footer-copyright">&copy; 2026 SCIENCE ANALYTICS SUITE • Official Academic Record</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Student Mark Modal -->
+    <div id="student-modal" class="fixed inset-0 z-50 hidden bg-[#0B132B]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5 border border-[#FF007F]/40 my-auto">
+            <div class="flex items-center justify-between border-b border-[#3A506B] pb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-[#FF007F]/20 text-[#FF007F] p-2 rounded-xl border border-[#FF007F]/30">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    </div>
+                    <h3 id="modal-title" class="text-base font-black text-white">Add Learner &amp; Generate Access Code</h3>
+                </div>
+                <button type="button" onclick="closeModal('student-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="student-form" onsubmit="handleSaveStudent(event)" class="space-y-4">
+                <input type="hidden" id="student-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1.5">Learner Full Name</label>
+                        <input type="text" id="input-name" required placeholder="e.g. Namukasa Joan" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1.5">Gender</label>
+                        <select id="input-gender" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-3 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F]">
+                            <option value="FEMALE">FEMALE</option>
+                            <option value="MALE">MALE</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1.5">Class Level</label>
+                        <select id="input-class" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F]">
+                            <option value="S.4 O-Level">S.4 O-Level</option>
+                            <option value="S.5 A-Level">S.5 A-Level</option>
+                            <option value="S.6 A-Level" selected>S.6 A-Level</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1.5">School Institution</label>
+                        <select id="input-school-select" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F]">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dynamic Subject Inputs Container -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-extrabold text-slate-300">Subject Scores (%)</label>
+                    <div id="student-modal-subjects-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-40 overflow-y-auto pr-1">
+                        <!-- Populated dynamically based on active subjects -->
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-300 mb-1.5">6-Character Learner Portal Access Code</label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="input-code" required maxlength="6" class="flex-1 bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs text-amber-300 uppercase font-mono tracking-widest font-black text-center focus:outline-none focus:border-[#FF007F]">
+                        <button type="button" onclick="generateRandomCode()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-4 py-3 rounded-2xl text-xs font-bold transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Generate Code
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-3">
+                    <button type="button" onclick="closeModal('student-modal')" class="px-5 py-3 rounded-2xl text-xs font-bold bg-[#0B132B] hover:bg-[#3A506B] text-slate-300 border border-[#3A506B] cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-6 py-3 rounded-2xl text-xs font-black bg-[#FF007F] hover:bg-[#e0006e] text-white shadow-lg shadow-[#FF007F]/30 cursor-pointer">Save Learner Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app-main-wrapper" class="flex-1 flex flex-col hidden min-h-0">
+        <!-- Top Navigation Bar -->
+        <header class="glass-panel border-b border-[#3A506B] sticky top-0 z-40 shadow-2xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-3.5 w-full md:w-auto justify-between md:justify-start">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-gradient-to-tr from-[#FF007F] to-rose-400 text-white p-3 rounded-2xl font-black text-base tracking-wider glow-pink-sm">AG</div>
+                        <div>
+                            <h1 class="font-black text-base sm:text-lg text-white tracking-tight flex flex-wrap items-center gap-2">
+                                SCIENCE ANALYTICS <span id="role-badge-pill" class="text-[11px] bg-[#FF007F]/20 text-[#FF007F] px-2.5 py-0.5 rounded-xl border border-[#FF007F]/40 font-extrabold uppercase">Teacher Mode</span>
+                            </h1>
+                            <p class="text-[11px] text-slate-400 font-extrabold tracking-widest uppercase">Multi-School Continuous Science Intelligence Platform</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
+                    <!-- School Selector -->
+                    <div id="teacher-school-selector-box" class="flex items-center gap-2 bg-[#0B132B] border border-[#3A506B] rounded-2xl px-3.5 py-2 shadow-inner">
+                        <i data-lucide="school" class="w-4 h-4 text-[#FF007F]"></i>
+                        <select id="global-school-select" onchange="switchActiveSchool(this.value)" class="bg-transparent text-xs font-black text-white focus:outline-none cursor-pointer"></select>
+                    </div>
+
+                    <!-- Teacher & Boss Admin Controls -->
+                    <div id="teacher-controls-box" class="flex flex-wrap items-center gap-2">
+                        <button id="boss-master-btn" onclick="openBossModal()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3.5 py-2.5 rounded-2xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow hidden">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i> Boss Master Control
+                        </button>
+                        <button onclick="openSchoolManagerModal()" class="bg-[#0B132B] hover:bg-[#3A506B] text-slate-200 border border-[#3A506B] px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow" title="Manage Schools">
+                            <i data-lucide="school" class="w-4 h-4 text-[#FF007F]"></i> Schools
+                        </button>
+                        <button onclick="openSubjectModal()" class="bg-[#0B132B] hover:bg-[#3A506B] text-slate-200 border border-[#3A506B] px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow" title="Manage Subjects">
+                            <i data-lucide="book-open" class="w-4 h-4 text-[#FF007F]"></i> Subjects
+                        </button>
+                        <button onclick="openExamSetModal()" class="bg-[#0B132B] hover:bg-[#3A506B] text-slate-200 border border-[#3A506B] px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow" title="Manage Exam Sets">
+                            <i data-lucide="file-text" class="w-4 h-4 text-[#FF007F]"></i> Exam Sets
+                        </button>
+                        <button onclick="openGradingModal()" class="bg-[#0B132B] hover:bg-[#3A506B] text-slate-200 border border-[#3A506B] px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow">
+                            <i data-lucide="award" class="w-4 h-4 text-[#FF007F]"></i> Grading
+                        </button>
+                        <button onclick="openAddStudentModal()" class="bg-[#FF007F] hover:bg-[#e0006e] text-white font-black px-4 py-2.5 rounded-2xl text-xs transition flex items-center gap-1.5 glow-pink cursor-pointer active:scale-95">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Add Learner
+                        </button>
+                    </div>
+
+                    <button onclick="logoutPortal()" class="bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 px-4 py-2.5 rounded-2xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8 overflow-y-auto">
+
+            <!-- Executive Metrics Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card rounded-3xl p-6 shadow-xl space-y-2 hover:border-[#FF007F] transition duration-300">
+                    <div class="flex items-center justify-between text-slate-400">
+                        <span id="card-label-1" class="text-xs font-black uppercase tracking-wider">Active Participants</span>
+                        <i data-lucide="users" class="w-5 h-5 text-[#FF007F]"></i>
+                    </div>
+                    <h3 id="stat-metric-1" class="text-3xl font-black text-white font-mono">0</h3>
+                    <p id="stat-sub-1" class="text-[11px] text-slate-400 font-medium">Enrolled learners in roster</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 shadow-xl space-y-2 hover:border-[#FF007F] transition duration-300">
+                    <div class="flex items-center justify-between text-slate-400">
+                        <span class="text-xs font-black uppercase tracking-wider">Active Subjects</span>
+                        <i data-lucide="book-open" class="w-5 h-5 text-[#FF007F]"></i>
+                    </div>
+                    <h3 id="stat-active-subjects" class="text-3xl font-black text-white font-mono">0</h3>
+                    <p class="text-[11px] text-slate-400 font-medium">Curriculum papers</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 shadow-xl space-y-2 hover:border-[#FF007F] transition duration-300">
+                    <div class="flex items-center justify-between text-slate-400">
+                        <span class="text-xs font-black uppercase tracking-wider">Overall Mean Score</span>
+                        <i data-lucide="activity" class="w-5 h-5 text-[#FF007F]"></i>
+                    </div>
+                    <h3 id="stat-mean-score" class="text-3xl font-black text-[#FF007F] font-mono">0.0%</h3>
+                    <p class="text-[11px] text-slate-400 font-medium">Department composite mean</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 shadow-xl space-y-2 hover:border-[#FF007F] transition duration-300">
+                    <div class="flex items-center justify-between text-slate-400">
+                        <span class="text-xs font-black uppercase tracking-wider">Top Tier Rate</span>
+                        <i data-lucide="award" class="w-5 h-5 text-emerald-400"></i>
+                    </div>
+                    <h3 id="stat-distinction-rate" class="text-3xl font-black text-emerald-400 font-mono">0%</h3>
+                    <p class="text-[11px] text-slate-400 font-medium">Scoring highest grade tier</p>
+                </div>
+            </div>
+
+            <!-- Performance Analytics & Graphics Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Class & School Comparison Chart -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 lg:col-span-2 flex flex-col justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#3A506B] pb-4">
+                        <div>
+                            <span class="text-xs font-extrabold text-[#FF007F] uppercase tracking-widest">Continuous Performance Tracking</span>
+                            <h2 id="chart-main-title" class="text-lg sm:text-xl font-black text-white mt-0.5">Class &amp; School Departmental Comparison</h2>
+                        </div>
+                        <div id="chart-tabs-box" class="flex bg-[#0B132B] p-1 rounded-xl border border-[#3A506B] text-xs font-bold">
+                            <button type="button" id="chart-btn-class" class="px-3 py-1.5 rounded-lg bg-[#FF007F] text-white transition cursor-pointer">By Class</button>
+                            <button type="button" id="chart-btn-school" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition cursor-pointer">Across Schools</button>
+                        </div>
+                    </div>
+
+                    <div id="chart-container" class="w-full h-64 flex items-end justify-around pt-6 pb-2 px-4 bg-[#0B132B]/50 rounded-2xl border border-[#3A506B]/50 relative overflow-hidden"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs text-slate-400">
+                        <div id="chart-legend-box" class="flex items-center gap-4 flex-wrap"></div>
+                        <span id="chart-subtitle" class="font-bold text-slate-300">Comparative Mean Scores</span>
+                    </div>
+                </div>
+
+                <!-- Spotlight / Feedback -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 flex flex-col justify-between">
+                    <div class="border-b border-[#3A506B] pb-4">
+                        <span class="text-xs font-extrabold text-[#FF007F] uppercase tracking-widest">Performance Spotlight</span>
+                        <h2 id="spotlight-title" class="text-lg sm:text-xl font-black text-white mt-0.5">Top Science Achievers</h2>
+                    </div>
+
+                    <div id="spotlight-content-box" class="space-y-3.5 flex-1 overflow-y-auto max-h-64 pr-1"></div>
+
+                    <div class="bg-[#0B132B] border border-[#3A506B] rounded-2xl p-4 space-y-2 shadow-inner">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-300">Department Health Index</span>
+                            <span id="health-index-badge" class="font-black text-emerald-400 font-mono">92% (Excellent)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Based on dynamic subject and exam set scores across registers.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mark Sheet Table -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#3A506B] pb-5">
+                    <div>
+                        <span class="text-xs font-extrabold text-[#FF007F] uppercase tracking-widest">Mark Sheet &amp; Assessment Hub</span>
+                        <h2 id="current-school-title" class="text-xl sm:text-2xl font-black text-white mt-0.5">Kabuwoko Secondary School Roster</h2>
+                        <p class="text-xs text-slate-400 mt-1">Manage continuous exam sets, dynamic subjects, learner access codes, terminal grades, and report cards.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="exportMarkSheetCSV()" class="bg-[#0B132B] hover:bg-[#3A506B] text-slate-200 border border-[#3A506B] px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow">
+                            <i data-lucide="download" class="w-4 h-4 text-[#FF007F]"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <div class="relative flex-1 w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-3.5"></i>
+                        <input type="text" id="search-input" oninput="renderAll()" placeholder="Search learner by name..." class="w-full bg-[#0B132B] border border-[#3A506B] rounded-2xl pl-11 pr-4 py-3 text-xs text-white focus:outline-none focus:border-[#FF007F] shadow-inner">
+                    </div>
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <select id="filter-class" onchange="renderAll()" class="bg-[#0B132B] border border-[#3A506B] rounded-2xl px-4 py-3 text-xs font-bold text-white focus:outline-none focus:border-[#FF007F]">
+                            <option value="all">All Classes</option>
+                            <option value="S.4 O-Level">S.4 O-Level</option>
+                            <option value="S.5 A-Level">S.5 A-Level</option>
+                            <option value="S.6 A-Level">S.6 A-Level</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead id="marksheet-thead" class="bg-[#0B132B] text-slate-400 uppercase font-extrabold tracking-wider">
+                            <!-- Populated dynamically based on active subjects -->
+                        </thead>
+                        <tbody id="marksheet-tbody" class="divide-y divide-[#3A506B]/50">
+                            <tr><td colspan="10" class="p-8 text-center text-slate-500 font-medium">Loading records from Firebase...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer class="glass-panel border-t border-[#3A506B] py-6 px-6 text-center text-xs text-slate-400 space-y-2 mt-auto shadow-2xl">
+            <p><strong>SCIENCE ANALYTICS SUITE</strong> &copy; 2026 | Multi-School Continuous Science Intelligence Platform</p>
+            <p class="font-medium text-amber-300/90">Designed &amp; Programmed by 0751341896 SURGEON • Live Firebase Cloud Sync</p>
+        </footer>
+    </div>
+
+    <!-- FIREBASE AND APP LOGIC SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, setDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDoT99LrUvpugH5vALLqsDgM6Md7K5eqcQ",
+          authDomain: "science-analytics-suite.firebaseapp.com",
+          projectId: "science-analytics-suite",
+          storageBucket: "science-analytics-suite.firebasestorage.app",
+          messagingSenderId: "875397476327",
+          appId: "1:875397476327:web:f4da1f9bad1417f28dd742",
+          measurementId: "G-CLXWNYFZEV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Obfuscated Master Passcode check
+        const _mCode = atob("MjAxNg==");
+        const SESSION_KEY = 'sas_active_session_v3';
+        const CACHE_KEY = 'sas_cloud_cache_v3';
+
+        // Triple-Layer Safe Persistent Storage (localStorage -> sessionStorage -> window.name)
+        const safeStorage = {
+            set(key, valueObj) {
+                const str = JSON.stringify(valueObj);
+                try { localStorage.setItem(key, str); } catch (e) {}
+                try { sessionStorage.setItem(key, str); } catch (e) {}
+                if (key === SESSION_KEY) {
+                    try { window.name = 'SAS_SESSION:' + str; } catch (e) {}
+                }
+            },
+            get(key) {
+                let str = null;
+                try { str = localStorage.getItem(key); } catch (e) {}
+                if (!str) {
+                    try { str = sessionStorage.getItem(key); } catch (e) {}
+                }
+                if (!str && key === SESSION_KEY && window.name && window.name.startsWith('SAS_SESSION:')) {
+                    str = window.name.slice('SAS_SESSION:'.length);
+                }
+                if (!str) return null;
+                try { return JSON.parse(str); } catch (e) { return null; }
+            },
+            remove(key) {
+                try { localStorage.removeItem(key); } catch (e) {}
+                try { sessionStorage.removeItem(key); } catch (e) {}
+                if (key === SESSION_KEY) {
+                    try { window.name = ''; } catch (e) {}
+                }
+            }
+        };
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function escapeJsStr(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        window.safeCreateIcons = function() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {}
+        };
+        safeCreateIcons();
+
+        window.showToast = function(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-message');
+            if (!box || !text) return;
+            text.innerText = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 4000);
+        };
+
+        window.hideToast = function() {
+            const box = document.getElementById('toast-box');
+            if (box) box.classList.add('hidden');
+        };
+
+        window.copyTextToClipboard = function(text, label = "Code") {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                window.showToast(`${label} (${text}) copied to clipboard!`);
+            } catch (err) {
+                window.showToast(`Code: ${text}`);
+            }
+            document.body.removeChild(textarea);
+        };
+
+        window.openConfirmModal = function(title, message, onConfirm) {
+            document.getElementById('confirm-modal-title').innerText = title;
+            document.getElementById('confirm-modal-text').innerText = message;
+            const yesBtn = document.getElementById('confirm-modal-yes-btn');
+            yesBtn.onclick = () => {
+                window.closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        };
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        };
+
+        window.closeModal = function(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        };
+
+        window.currentRole = null;
+        window.currentLoggedInLearner = null;
+        window.currentTeacher = null;
+        window.currentSchool = "Kabuwoko Secondary School";
+        window.activeChartMetric = 'class';
+
+        // Default Data Structures
+        const defaultSubjects = [
+            { code: 'P530/1', name: 'Biology P530' },
+            { code: 'P525/1', name: 'Chemistry P525' },
+            { code: 'P510/1', name: 'Physics P510' }
+        ];
+
+        const defaultExamSets = [
+            { code: 'BOT', name: 'Beginning of Term (BOT)' },
+            { code: 'MOT', name: 'Mid of Term (MOT)' },
+            { code: 'EOT', name: 'End of Term (EOT)' },
+            { code: 'MOCK', name: 'Mock Examination' },
+            { code: 'PRAC', name: 'Practical Assessment' }
+        ];
+
+        const defaultGradingUNEB = [
+            { grade: 'D1', min: 80, max: 100, label: 'Distinction 1' },
+            { grade: 'D2', min: 70, max: 79, label: 'Distinction 2' },
+            { grade: 'C3', min: 60, max: 69, label: 'Credit 3' },
+            { grade: 'C4', min: 55, max: 59, label: 'Credit 4' },
+            { grade: 'C5', min: 50, max: 54, label: 'Credit 5' },
+            { grade: 'C6', min: 45, max: 49, label: 'Credit 6' },
+            { grade: 'P7', min: 40, max: 44, label: 'Pass 7' },
+            { grade: 'P8', min: 35, max: 39, label: 'Pass 8' },
+            { grade: 'F9', min: 0, max: 34, label: 'Fail 9' }
+        ];
+
+        const defaultSchools = [
+            "Kabuwoko Secondary School",
+            "Kinoni Integrated Secondary School",
+            "Academic Giants Coaching Center",
+            "Kabale Brainstorm High School"
+        ];
+
+        const defaultTeachers = [
+            { id: 'boss_001', name: 'Tr. Sembusi Muhamad', schools: defaultSchools, code: _mCode, isBoss: true }
+        ];
+
+        const defaultRecords = [
+            { 
+                id: '1', name: 'Namukasa Joan', cls: 'S.6 A-Level', school: 'Kabuwoko Secondary School', code: 'A7K9M2', 
+                scores: { 'P530/1': 88, 'P525/1': 82, 'P510/1': 85 }, 
+                comment: 'Exceptional practical lab technique and rigorous theoretical calculations.', 
+                examSetScores: [{ setCode: 'BOT', subCode: 'P530/1', score: 85 }, { setCode: 'EOT', subCode: 'P530/1', score: 88 }, { setCode: 'EOT', subCode: 'P525/1', score: 82 }] 
+            },
+            { 
+                id: '2', name: 'Kigozi Ronald', cls: 'S.6 A-Level', school: 'Kabuwoko Secondary School', code: 'B4X2L8', 
+                scores: { 'P530/1': 74, 'P525/1': 90, 'P510/1': 79 }, 
+                comment: 'Strong chemistry mastery; needs more focus on plant histology diagrams.', 
+                examSetScores: [{ setCode: 'BOT', subCode: 'P525/1', score: 85 }, { setCode: 'EOT', subCode: 'P525/1', score: 90 }] 
+            },
+            { 
+                id: '3', name: 'Mirembe Diana', cls: 'S.5 A-Level', school: 'Kinoni Integrated Secondary School', code: 'C9N3P1', 
+                scores: { 'P530/1': 92, 'P525/1': 85, 'P510/1': 88 }, 
+                comment: 'Consistently outstanding performance across all papers.', 
+                examSetScores: [{ setCode: 'MOT', subCode: 'P530/1', score: 92 }] 
+            },
+            { 
+                id: '4', name: 'Ssempijja Mark', cls: 'S.4 O-Level', school: 'Academic Giants Coaching Center', code: 'D5W6R4', 
+                scores: { 'P530/1': 79, 'P525/1': 76, 'P510/1': 74 }, 
+                comment: 'Shows great potential in volumetric analysis.', 
+                examSetScores: [{ setCode: 'MOCK', subCode: 'P530/1', score: 79 }] 
+            },
+            { 
+                id: '5', name: 'Atuhaire Brenda', cls: 'S.6 A-Level', school: 'Kabale Brainstorm High School', code: 'E8H1T7', 
+                scores: { 'P530/1': 85, 'P525/1': 89, 'P510/1': 91 }, 
+                comment: 'Diligent and precise in both biology and chemistry practicals.', 
+                examSetScores: [{ setCode: 'PRAC', subCode: 'P530/1', score: 85 }] 
+            }
+        ];
+
+        window.cachedSchools = [...defaultSchools];
+        window.cachedTeachers = [...defaultTeachers];
+        window.cachedStudents = [...defaultRecords];
+        window.cachedGrading = [...defaultGradingUNEB];
+        window.cachedSubjects = [...defaultSubjects];
+        window.cachedExamSets = [...defaultExamSets];
+
+        function persistCloudCache() {
+            safeStorage.set(CACHE_KEY, {
+                schools: window.cachedSchools,
+                teachers: window.cachedTeachers,
+                students: window.cachedStudents,
+                grading: window.cachedGrading,
+                subjects: window.cachedSubjects,
+                examSets: window.cachedExamSets
+            });
+        }
+
+        function persistActiveSession() {
+            if (!window.currentRole) {
+                safeStorage.remove(SESSION_KEY);
+                return;
+            }
+            safeStorage.set(SESSION_KEY, {
+                role: window.currentRole,
+                teacher: window.currentTeacher,
+                learner: window.currentLoggedInLearner,
+                currentSchool: window.currentSchool,
+                timestamp: Date.now()
+            });
+        }
+
+        function hydrateFromLocalCacheAndSession() {
+            const cached = safeStorage.get(CACHE_KEY);
+            if (cached) {
+                if (Array.isArray(cached.schools) && cached.schools.length) window.cachedSchools = cached.schools;
+                if (Array.isArray(cached.teachers) && cached.teachers.length) window.cachedTeachers = cached.teachers;
+                if (Array.isArray(cached.students) && cached.students.length) window.cachedStudents = cached.students;
+                if (Array.isArray(cached.grading) && cached.grading.length) window.cachedGrading = cached.grading;
+                if (Array.isArray(cached.subjects) && cached.subjects.length) window.cachedSubjects = cached.subjects;
+                if (Array.isArray(cached.examSets) && cached.examSets.length) window.cachedExamSets = cached.examSets;
+            }
+
+            const session = safeStorage.get(SESSION_KEY);
+            if (session && session.role === 'teacher' && session.teacher) {
+                window.currentRole = 'teacher';
+                window.currentTeacher = {
+                    ...session.teacher,
+                    schools: Array.isArray(session.teacher.schools) && session.teacher.schools.length
+                        ? session.teacher.schools
+                        : [session.teacher.school || window.cachedSchools[0]]
+                };
+                window.currentSchool = session.currentSchool || window.currentTeacher.schools[0];
+                window.currentLoggedInLearner = null;
+
+                document.getElementById('auth-portal-overlay')?.classList.add('hidden');
+                document.getElementById('app-main-wrapper')?.classList.remove('hidden');
+                applyRoleUI();
+                renderAll();
+                return true;
+            } else if (session && session.role === 'learner' && session.learner) {
+                const freshLearner = window.cachedStudents.find(s => s.id === session.learner.id) || session.learner;
+                window.currentRole = 'learner';
+                window.currentLoggedInLearner = freshLearner;
+                window.currentSchool = freshLearner.school || session.currentSchool || window.cachedSchools[0];
+                window.currentTeacher = null;
+
+                document.getElementById('auth-portal-overlay')?.classList.add('hidden');
+                document.getElementById('app-main-wrapper')?.classList.remove('hidden');
+                applyRoleUI();
+                renderAll();
+                return true;
+            }
+
+            document.getElementById('auth-portal-overlay')?.classList.remove('hidden');
+            document.getElementById('app-main-wrapper')?.classList.add('hidden');
+            return false;
+        }
+
+        async function loadCloudData() {
+            try {
+                const sSnap = await getDocs(collection(db, "schools"));
+                if (!sSnap.empty) {
+                    window.cachedSchools = sSnap.docs.map(d => d.data().name);
+                } else {
+                    for (let s of defaultSchools) {
+                        await setDoc(doc(db, "schools", s), { name: s });
+                    }
+                }
+
+                const subSnap = await getDocs(collection(db, "subjects"));
+                if (!subSnap.empty) {
+                    window.cachedSubjects = subSnap.docs.map(d => d.data());
+                } else {
+                    for (let sub of defaultSubjects) {
+                        await setDoc(doc(db, "subjects", sub.code), sub);
+                    }
+                }
+
+                const esSnap = await getDocs(collection(db, "examsets"));
+                if (!esSnap.empty) {
+                    window.cachedExamSets = esSnap.docs.map(d => d.data());
+                } else {
+                    for (let es of defaultExamSets) {
+                        await setDoc(doc(db, "examsets", es.code), es);
+                    }
+                }
+
+                const tSnap = await getDocs(collection(db, "teachers"));
+                if (!tSnap.empty) {
+                    window.cachedTeachers = tSnap.docs.map(d => {
+                        const data = d.data();
+                        let schools = data.schools || (data.school ? [data.school] : window.cachedSchools);
+                        return { id: d.id, ...data, schools };
+                    });
+                    if (!window.cachedTeachers.some(t => t.isBoss)) {
+                        window.cachedTeachers.unshift(defaultTeachers[0]);
+                    }
+                } else {
+                    for (let t of defaultTeachers) {
+                        await setDoc(doc(db, "teachers", t.id), t);
+                    }
+                }
+
+                const stSnap = await getDocs(collection(db, "students"));
+                if (!stSnap.empty) {
+                    window.cachedStudents = stSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                } else {
+                    for (let st of defaultRecords) {
+                        await setDoc(doc(db, "students", st.id), st);
+                    }
+                }
+
+                const gSnap = await getDocs(collection(db, "grading"));
+                if (!gSnap.empty) {
+                    window.cachedGrading = gSnap.docs.map(d => d.data());
+                } else {
+                    for (let g of defaultGradingUNEB) {
+                        await setDoc(doc(db, "grading", g.grade), g);
+                    }
+                }
+
+                persistCloudCache();
+            } catch (e) {
+                console.warn("Using offline fallback storage.");
+            }
+
+            if (window.currentRole === 'teacher' && window.currentTeacher) {
+                const liveTeacher = window.cachedTeachers.find(
+                    t => t.id === window.currentTeacher.id ||
+                         (t.code && window.currentTeacher.code && t.code.toString().trim().toUpperCase() === window.currentTeacher.code.toString().trim().toUpperCase())
+                );
+                if (liveTeacher) {
+                    window.currentTeacher = {
+                        ...liveTeacher,
+                        schools: Array.isArray(liveTeacher.schools) && liveTeacher.schools.length
+                            ? liveTeacher.schools
+                            : [liveTeacher.school || window.cachedSchools[0]]
+                    };
+                    persistActiveSession();
+                }
+                applyRoleUI();
+            } else if (window.currentRole === 'learner' && window.currentLoggedInLearner) {
+                const liveLearner = window.cachedStudents.find(
+                    s => s.id === window.currentLoggedInLearner.id ||
+                         (s.code && window.currentLoggedInLearner.code && s.code.toString().trim().toUpperCase() === window.currentLoggedInLearner.code.toString().trim().toUpperCase() &&
+                          (s.name || '').trim().toLowerCase() === (window.currentLoggedInLearner.name || '').trim().toLowerCase())
+                );
+                if (liveLearner) {
+                    window.currentLoggedInLearner = liveLearner;
+                    window.currentSchool = liveLearner.school;
+                    persistActiveSession();
+                }
+                applyRoleUI();
+            }
+
+            populateLoginSchoolDropdown();
+            renderAll();
+        }
+
+        window.getSchools = () => window.cachedSchools;
+        window.getTeachers = () => window.cachedTeachers;
+        window.getStudents = () => window.cachedStudents;
+        window.getGrading = () => window.cachedGrading;
+        window.getSubjects = () => window.cachedSubjects;
+        window.getExamSets = () => window.cachedExamSets;
+
+        // Auth & Navigation
+        window.switchAuthMode = function(mode) {
+            const learnerForm = document.getElementById('form-login-learner');
+            const teacherForm = document.getElementById('form-login-teacher');
+            const tabLearner = document.getElementById('auth-tab-learner');
+            const tabTeacher = document.getElementById('auth-tab-teacher');
+            if (!learnerForm || !teacherForm || !tabLearner || !tabTeacher) return;
+            if (mode === 'learner') {
+                learnerForm.classList.remove('hidden');
+                teacherForm.classList.add('hidden');
+                tabLearner.className = "flex-1 py-2.5 rounded-xl bg-[#FF007F] text-white transition cursor-pointer shadow";
+                tabTeacher.className = "flex-1 py-2.5 rounded-xl text-slate-400 hover:text-white transition cursor-pointer";
+            } else {
+                teacherForm.classList.remove('hidden');
+                learnerForm.classList.add('hidden');
+                tabTeacher.className = "flex-1 py-2.5 rounded-xl bg-[#FF007F] text-white transition cursor-pointer shadow";
+                tabLearner.className = "flex-1 py-2.5 rounded-xl text-slate-400 hover:text-white transition cursor-pointer";
+            }
+            window.safeCreateIcons();
+        };
+
+        function populateLoginSchoolDropdown() {
+            const schools = window.getSchools();
+            const select = document.getElementById('learner-login-school');
+            if (!select) return;
+            select.innerHTML = schools.map(s => `<option value="${escapeAttr(s)}" class="bg-[#0B132B]">${escapeAttr(s)}</option>`).join('');
+        }
+
+        window.handleTeacherLogin = function(e) {
+            e.preventDefault();
+            const passcode = document.getElementById('teacher-login-code-input').value.trim();
+            const teachers = window.getTeachers();
+
+            let matchedTeacher = null;
+            if (passcode === _mCode) {
+                matchedTeacher = teachers.find(t => t.isBoss) || { id: 'boss_001', name: 'Tr. Sembusi Muhamad', schools: window.cachedSchools, code: _mCode, isBoss: true };
+            } else {
+                matchedTeacher = teachers.find(t => t.code && t.code.toString().trim().toUpperCase() === passcode.toUpperCase());
+            }
+
+            if (matchedTeacher) {
+                window.currentRole = 'teacher';
+                window.currentTeacher = {
+                    ...matchedTeacher,
+                    schools: matchedTeacher.schools && matchedTeacher.schools.length ? matchedTeacher.schools : [matchedTeacher.school || window.cachedSchools[0]]
+                };
+                window.currentSchool = window.currentTeacher.schools[0];
+                window.currentLoggedInLearner = null;
+
+                persistActiveSession();
+                persistCloudCache();
+
+                document.getElementById('auth-portal-overlay').classList.add('hidden');
+                document.getElementById('app-main-wrapper').classList.remove('hidden');
+                applyRoleUI();
+                renderAll();
+                window.showToast(`Welcome back, ${matchedTeacher.name}!`);
+            } else {
+                window.showToast("Access Denied: Invalid Teacher Admin passcode.");
+            }
+        }
+
+        window.handleLearnerLogin = function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('learner-login-name').value.trim().toLowerCase();
+            const classInput = document.getElementById('learner-login-class').value.trim();
+            const schoolInput = document.getElementById('learner-login-school').value.trim();
+            const codeInput = document.getElementById('learner-login-code').value.trim().toUpperCase();
+
+            const students = window.getStudents();
+            const matched = students.find(s => {
+                const sName = (s.name || '').trim().toLowerCase();
+                const sCls = (s.cls || '').trim();
+                const sSchool = (s.school || '').trim();
+                const sCode = (s.code || '').toString().trim().toUpperCase();
+
+                return sName === nameInput &&
+                       sCls === classInput &&
+                       sSchool === schoolInput &&
+                       sCode === codeInput;
+            });
+
+            if (matched) {
+                window.currentRole = 'learner';
+                window.currentLoggedInLearner = matched;
+                window.currentSchool = matched.school;
+                window.currentTeacher = null;
+
+                persistActiveSession();
+                persistCloudCache();
+
+                document.getElementById('auth-portal-overlay').classList.add('hidden');
+                document.getElementById('app-main-wrapper').classList.remove('hidden');
+                applyRoleUI();
+                renderAll();
+                window.showToast(`Welcome back, ${matched.name}!`);
+            } else {
+                window.showToast("Invalid learner details or 6-character access code.");
+            }
+        }
+
+        window.logoutPortal = function() {
+            window.currentRole = null;
+            window.currentTeacher = null;
+            window.currentLoggedInLearner = null;
+            safeStorage.remove(SESSION_KEY);
+
+            document.getElementById('app-main-wrapper').classList.add('hidden');
+            document.getElementById('auth-portal-overlay').classList.remove('hidden');
+            document.getElementById('teacher-login-code-input').value = '';
+            document.getElementById('learner-login-code').value = '';
+            populateLoginSchoolDropdown();
+            window.showToast("Successfully logged out.");
+        }
+
+        function applyRoleUI() {
+            const roleBadge = document.getElementById('role-badge-pill');
+            const teacherControls = document.getElementById('teacher-controls-box');
+            const schoolSelectorBox = document.getElementById('teacher-school-selector-box');
+            const bossBtn = document.getElementById('boss-master-btn');
+            const cardLabel1 = document.getElementById('card-label-1');
+            const statSub1 = document.getElementById('stat-sub-1');
+            const chartTitle = document.getElementById('chart-main-title');
+            const chartTabs = document.getElementById('chart-tabs-box');
+            const spotlightTitle = document.getElementById('spotlight-title');
+
+            if (window.currentRole === 'teacher' && window.currentTeacher) {
+                const isBoss = Boolean(window.currentTeacher.isBoss);
+                if (roleBadge) { 
+                    roleBadge.innerText = isBoss ? "Boss Admin (Master)" : `Teacher Admin • ${window.currentTeacher.name}`; 
+                    roleBadge.className = isBoss ? "text-[11px] bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-xl border border-amber-500/40 font-extrabold uppercase" : "text-[11px] bg-[#FF007F]/20 text-[#FF007F] px-2.5 py-0.5 rounded-xl border border-[#FF007F]/40 font-extrabold uppercase"; 
+                }
+                if (teacherControls) teacherControls.classList.remove('hidden');
+                if (schoolSelectorBox) schoolSelectorBox.classList.remove('hidden');
+                if (bossBtn) {
+                    if (isBoss) bossBtn.classList.remove('hidden');
+                    else bossBtn.classList.add('hidden');
+                }
+                if (cardLabel1) cardLabel1.innerText = "Active Participants";
+                if (statSub1) statSub1.innerText = "Enrolled learners in active scope";
+                if (chartTitle) chartTitle.innerText = "Class & School Departmental Comparison";
+                if (chartTabs) chartTabs.classList.remove('hidden');
+                if (spotlightTitle) spotlightTitle.innerText = "Top Science Achievers";
+            } else if (window.currentRole === 'learner' && window.currentLoggedInLearner) {
+                if (roleBadge) { roleBadge.innerText = `Learner Portal • ${window.currentLoggedInLearner.name}`; roleBadge.className = "text-[11px] bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded-xl border border-emerald-500/40 font-extrabold uppercase"; }
+                if (teacherControls) teacherControls.classList.add('hidden');
+                if (schoolSelectorBox) schoolSelectorBox.classList.add('hidden');
+                if (bossBtn) bossBtn.classList.add('hidden');
+                if (cardLabel1) cardLabel1.innerText = "Personal Average";
+                if (statSub1) statSub1.innerText = "Composite Subject Mean";
+                if (chartTitle) chartTitle.innerText = "Your Continuous Subject Progress";
+                if (chartTabs) chartTabs.classList.add('hidden');
+                if (spotlightTitle) spotlightTitle.innerText = "Official Teacher Feedback";
+            }
+            const titleEl = document.getElementById('current-school-title');
+            if (titleEl) {
+                titleEl.innerText = window.currentSchool === 'ALL_ASSIGNED_SCHOOLS' ? "All Assigned Schools Roster" : `${window.currentSchool} Roster`;
+            }
+        }
+
+        window.computeGrade = function(avg) {
+            const criteria = window.getGrading();
+            for (let c of criteria) {
+                if (avg >= Number(c.min) && avg <= Number(c.max)) return c.grade;
+            }
+            return criteria[criteria.length - 1]?.grade || 'F';
+        }
+
+        window.renderAll = function() {
+            renderSchoolSelector();
+            renderSchoolManagerModalList();
+            renderSubjectModalList();
+            renderExamSetModalList();
+            renderBossModalData();
+            renderMetrics();
+            renderChart();
+            renderSpotlight();
+            renderMarkSheet();
+            window.safeCreateIcons();
+        }
+
+        function renderSchoolSelector() {
+            const select = document.getElementById('global-school-select');
+            if (!select) return;
+
+            if (window.currentRole === 'teacher' && window.currentTeacher) {
+                const schools = window.currentTeacher.isBoss ? window.getSchools() : (window.currentTeacher.schools || []);
+                let options = `<option value="ALL_ASSIGNED_SCHOOLS" class="bg-[#0B132B]" ${window.currentSchool === 'ALL_ASSIGNED_SCHOOLS' ? 'selected' : ''}>🌐 All Assigned Schools (${schools.length})</option>`;
+                options += schools.map(s => `<option value="${escapeAttr(s)}" class="bg-[#0B132B]" ${s === window.currentSchool ? 'selected' : ''}>🏫 ${escapeAttr(s)}</option>`).join('');
+                select.innerHTML = options;
+            }
+        }
+
+        // Dynamic Subject Manager UI & Handlers
+        window.openSubjectModal = function() {
+            renderSubjectModalList();
+            document.getElementById('subject-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        function renderSubjectModalList() {
+            const subjects = window.getSubjects();
+            const container = document.getElementById('subject-list-container');
+            if (!container) return;
+            container.innerHTML = subjects.map(sub => `
+                <div class="bg-[#0B132B] border border-[#3A506B] px-4 py-3 rounded-2xl flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-white">${escapeAttr(sub.name)}</span>
+                        <span class="text-[10px] font-mono text-amber-300 ml-2">(${escapeAttr(sub.code)})</span>
+                    </div>
+                    ${subjects.length > 1 ? `<button type="button" onclick="deleteSubject('${escapeJsStr(sub.code)}')" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 cursor-pointer">Delete</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        window.handleAddSubject = async function(e) {
+            e.preventDefault();
+            const code = document.getElementById('new-sub-code').value.trim();
+            const name = document.getElementById('new-sub-name').value.trim();
+            if (!code || !name) return;
+
+            if (window.cachedSubjects.some(s => s.code.toLowerCase() === code.toLowerCase())) {
+                window.showToast("A subject with this code already exists.");
+                return;
+            }
+
+            const newSub = { code, name };
+            window.cachedSubjects.push(newSub);
+            persistCloudCache();
+            try { await setDoc(doc(db, "subjects", code), newSub); } catch(e){}
+
+            document.getElementById('new-sub-code').value = '';
+            document.getElementById('new-sub-name').value = '';
+            window.renderAll();
+            window.showToast(`Subject "${name}" added successfully.`);
+        }
+
+        window.deleteSubject = function(code) {
+            window.openConfirmModal("Delete Subject", "Are you sure you want to delete this subject? Scores linked to it will be removed.", async () => {
+                if (window.cachedSubjects.length <= 1) {
+                    window.showToast("You must keep at least one active subject.");
+                    return;
+                }
+                window.cachedSubjects = window.cachedSubjects.filter(s => s.code !== code);
+                persistCloudCache();
+                try { await deleteDoc(doc(db, "subjects", code)); } catch(e){}
+                window.renderAll();
+                window.showToast("Subject deleted.");
+            });
+        }
+
+        // Dynamic Examination Set Manager UI & Handlers
+        window.openExamSetModal = function() {
+            renderExamSetModalList();
+            document.getElementById('examset-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        function renderExamSetModalList() {
+            const examSets = window.getExamSets();
+            const container = document.getElementById('examset-list-container');
+            if (!container) return;
+            container.innerHTML = examSets.map(es => `
+                <div class="bg-[#0B132B] border border-[#3A506B] px-4 py-3 rounded-2xl flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-white">${escapeAttr(es.name)}</span>
+                        <span class="text-[10px] font-mono text-[#FF007F] ml-2">(${escapeAttr(es.code)})</span>
+                    </div>
+                    ${examSets.length > 1 ? `<button type="button" onclick="deleteExamSet('${escapeJsStr(es.code)}')" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 cursor-pointer">Delete</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        window.handleAddExamSet = async function(e) {
+            e.preventDefault();
+            const code = document.getElementById('new-es-code').value.trim().toUpperCase();
+            const name = document.getElementById('new-es-name').value.trim();
+            if (!code || !name) return;
+
+            if (window.cachedExamSets.some(es => es.code === code)) {
+                window.showToast("An examination set with this code already exists.");
+                return;
+            }
+
+            const newEs = { code, name };
+            window.cachedExamSets.push(newEs);
+            persistCloudCache();
+            try { await setDoc(doc(db, "examsets", code), newEs); } catch(e){}
+
+            document.getElementById('new-es-code').value = '';
+            document.getElementById('new-es-name').value = '';
+            window.renderAll();
+            window.showToast(`Examination set "${name}" added successfully.`);
+        }
+
+        window.deleteExamSet = function(code) {
+            window.openConfirmModal("Delete Exam Set", "Are you sure you want to delete this examination set?", async () => {
+                if (window.cachedExamSets.length <= 1) {
+                    window.showToast("You must keep at least one examination set.");
+                    return;
+                }
+                window.cachedExamSets = window.cachedExamSets.filter(es => es.code !== code);
+                persistCloudCache();
+                try { await deleteDoc(doc(db, "examsets", code)); } catch(e){}
+                window.renderAll();
+                window.showToast("Examination set deleted.");
+            });
+        }
+
+        function renderSchoolManagerModalList() {
+            const schools = window.getSchools();
+            const container = document.getElementById('school-list-container');
+            if (!container) return;
+            container.innerHTML = schools.map(s => `
+                <div class="bg-[#0B132B] border border-[#3A506B] px-4 py-3 rounded-2xl flex items-center justify-between gap-3">
+                    <span class="text-xs font-bold text-white truncate">${escapeAttr(s)}</span>
+                    ${schools.length > 1 ? `<button type="button" onclick="deleteSchool('${escapeJsStr(s)}')" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 cursor-pointer">Remove</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        window.handleAddSchool = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-school-name');
+            const name = input.value.trim();
+            if (!name) return;
+            if (window.cachedSchools.includes(name)) {
+                window.showToast("This school already exists.");
+                return;
+            }
+            window.cachedSchools.push(name);
+            persistCloudCache();
+            try { await setDoc(doc(db, "schools", name), { name }); } catch(e){}
+
+            if (window.currentTeacher && !window.currentTeacher.isBoss) {
+                if (!window.currentTeacher.schools) window.currentTeacher.schools = [];
+                window.currentTeacher.schools.push(name);
+                persistActiveSession();
+                try { await setDoc(doc(db, "teachers", window.currentTeacher.id), window.currentTeacher); } catch(e){}
+            }
+
+            input.value = '';
+            window.currentSchool = name;
+            persistActiveSession();
+            window.renderAll();
+            window.showToast(`School "${name}" added successfully and synced across dashboards.`);
+        }
+
+        window.deleteSchool = function(name) {
+            window.openConfirmModal("Delete School", `Are you sure you want to remove ${name}?`, async () => {
+                if (window.cachedSchools.length <= 1) {
+                    window.showToast("You must keep at least one active school.");
+                    return;
+                }
+                window.cachedSchools = window.cachedSchools.filter(s => s !== name);
+                persistCloudCache();
+                try { await deleteDoc(doc(db, "schools", name)); } catch(e){}
+                if (window.currentSchool === name) {
+                    window.currentSchool = window.cachedSchools[0];
+                    persistActiveSession();
+                }
+                window.renderAll();
+                window.showToast("School removed.");
+            });
+        }
+
+        window.openSchoolManagerModal = function() {
+            renderSchoolManagerModalList();
+            document.getElementById('school-manager-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        window.switchActiveSchool = function(val) {
+            window.currentSchool = val;
+            persistActiveSession();
+            window.renderAll();
+            window.showToast(val === 'ALL_ASSIGNED_SCHOOLS' ? "Switched to All Assigned Schools scope." : `Switched workspace to ${val}`);
+        }
+
+        // Boss Master Control & Teacher Admin Code Generator
+        window.generateTeacherAdminCode = function() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'TCH-';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const input = document.getElementById('new-teacher-code');
+            if (input) input.value = code;
+        };
+
+        window.openBossModal = function() {
+            renderBossModalData();
+            window.generateTeacherAdminCode();
+            document.getElementById('boss-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        function renderBossModalData() {
+            const students = window.getStudents();
+            const teachers = window.getTeachers();
+            const schools = window.getSchools();
+
+            const statLearners = document.getElementById('boss-stat-learners');
+            const statTeachers = document.getElementById('boss-stat-teachers');
+            const statSchools = document.getElementById('boss-stat-schools');
+            if (statLearners) statLearners.innerText = students.length;
+            if (statTeachers) statTeachers.innerText = teachers.length;
+            if (statSchools) statSchools.innerText = schools.length;
+
+            const cbContainer = document.getElementById('boss-teacher-schools-checkboxes');
+            if (cbContainer) {
+                cbContainer.innerHTML = schools.map((s, i) => `
+                    <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                        <input type="checkbox" name="teacher_school_cb" value="${escapeAttr(s)}" ${i === 0 ? 'checked' : ''} class="rounded border-[#3A506B] bg-[#0B132B] text-[#FF007F] focus:ring-0">
+                        <span class="truncate">${escapeAttr(s)}</span>
+                    </label>
+                `).join('');
+            }
+
+            const tList = document.getElementById('boss-teacher-list');
+            if (tList) {
+                tList.innerHTML = teachers.map(t => {
+                    const assignedSchools = t.schools && t.schools.length ? t.schools.join(', ') : (t.school || 'None');
+                    return `
+                        <div class="bg-[#0B132B] border border-[#3A506B] p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-white">${escapeAttr(t.name)}</span>
+                                    ${t.isBoss ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">MASTER BOSS</span>' : ''}
+                                </div>
+                                <span class="text-[11px] text-slate-400 block mt-0.5">Assigned Schools: <strong class="text-slate-200">${escapeAttr(assignedSchools)}</strong></span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${t.isBoss 
+                                    ? '<span class="font-mono text-[11px] text-slate-500 italic">Protected Master</span>' 
+                                    : `<button type="button" onclick="copyTextToClipboard('${escapeJsStr(t.code)}', 'Teacher Access Code')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-mono font-bold text-xs cursor-pointer flex items-center gap-1.5" title="Click to copy code">
+                                        <span>${escapeAttr(t.code)}</span>
+                                        <i data-lucide="copy" class="w-3 h-3"></i>
+                                       </button>
+                                       <button type="button" onclick="deleteTeacher('${escapeJsStr(t.id)}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 cursor-pointer">Revoke</button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            window.safeCreateIcons();
+        }
+
+        window.handleCreateTeacher = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-teacher-name').value.trim();
+            const code = document.getElementById('new-teacher-code').value.trim().toUpperCase();
+            
+            const checkboxes = document.querySelectorAll('input[name="teacher_school_cb"]:checked');
+            const selectedSchools = Array.from(checkboxes).map(cb => cb.value);
+
+            if (!name || !code) return;
+            if (selectedSchools.length === 0) {
+                window.showToast("Please select at least one school institution for this teacher.");
+                return;
+            }
+
+            if (window.cachedTeachers.some(t => t.code && t.code.toString().trim().toUpperCase() === code)) {
+                window.showToast("That access code is already in use. Click Generate.");
+                return;
+            }
+
+            const newT = {
+                id: 't_' + Date.now(),
+                name,
+                schools: selectedSchools,
+                code,
+                isBoss: false
+            };
+            window.cachedTeachers.push(newT);
+            persistCloudCache();
+            try { await setDoc(doc(db, "teachers", newT.id), newT); } catch(e){}
+            document.getElementById('new-teacher-name').value = '';
+            window.generateTeacherAdminCode();
+            renderBossModalData();
+            window.showToast(`Teacher Admin "${name}" authorized with code ${code}.`);
+        }
+
+        window.deleteTeacher = function(id) {
+            window.openConfirmModal("Revoke Teacher Admin", "Revoke this teacher's access code? They will no longer be able to log in.", async () => {
+                window.cachedTeachers = window.cachedTeachers.filter(t => t.id !== id);
+                persistCloudCache();
+                try { await deleteDoc(doc(db, "teachers", id)); } catch(e){}
+                renderBossModalData();
+                window.showToast("Teacher access revoked.");
+            });
+        }
+
+        // Custom Grading Criteria Manager
+        window.openGradingModal = function() {
+            renderGradingRows();
+            document.getElementById('grading-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        function renderGradingRows() {
+            const criteria = window.getGrading();
+            const container = document.getElementById('grading-criteria-list');
+            container.innerHTML = criteria.map((c, idx) => `
+                <div class="bg-[#0B132B] border border-[#3A506B] p-3.5 rounded-2xl grid grid-cols-1 sm:grid-cols-5 gap-3 items-center" id="grading-row-${idx}">
+                    <div>
+                        <label class="text-[10px] text-slate-400 font-bold block">Grade</label>
+                        <input type="text" value="${escapeAttr(c.grade)}" id="g-grade-${idx}" class="w-full bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-1.5 text-xs text-white font-mono font-black text-center">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 font-bold block">Min %</label>
+                        <input type="number" min="0" max="100" value="${c.min}" id="g-min-${idx}" class="w-full bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-1.5 text-xs text-white font-mono text-center">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 font-bold block">Max %</label>
+                        <input type="number" min="0" max="100" value="${c.max}" id="g-max-${idx}" class="w-full bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-1.5 text-xs text-white font-mono text-center">
+                    </div>
+                    <div class="sm:col-span-2 flex gap-2 items-end">
+                        <div class="flex-1">
+                            <label class="text-[10px] text-slate-400 font-bold block">Description</label>
+                            <input type="text" value="${escapeAttr(c.label)}" id="g-label-${idx}" class="w-full bg-[#1C2541] border border-[#3A506B] rounded-xl px-3 py-1.5 text-xs text-white">
+                        </div>
+                        <button type="button" onclick="removeGradingRow(${idx})" class="p-2 rounded-xl bg-rose-600/20 text-rose-300 border border-rose-500/30 cursor-pointer shrink-0 mt-3"><i data-lucide="trash" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            window.safeCreateIcons();
+        }
+
+        window.addGradingRow = function() {
+            let criteria = window.getGrading();
+            criteria.push({ grade: 'X', min: 0, max: 20, label: 'Custom Tier' });
+            window.cachedGrading = criteria;
+            renderGradingRows();
+        }
+
+        window.removeGradingRow = function(idx) {
+            let criteria = window.getGrading();
+            if (criteria.length <= 1) {
+                window.showToast("You must keep at least one grading tier.");
+                return;
+            }
+            criteria.splice(idx, 1);
+            window.cachedGrading = criteria;
+            renderGradingRows();
+        }
+
+        window.applyGradingPreset = function(type) {
+            if (type === 'uneb') {
+                window.cachedGrading = [...defaultGradingUNEB];
+            } else if (type === 'ae') {
+                window.cachedGrading = [
+                    { grade: 'A', min: 80, max: 100, label: 'Excellent' },
+                    { grade: 'B', min: 70, max: 79, label: 'Very Good' },
+                    { grade: 'C', min: 60, max: 69, label: 'Good' },
+                    { grade: 'D', min: 50, max: 59, label: 'Fair' },
+                    { grade: 'E', min: 0, max: 49, label: 'Fail' }
+                ];
+            } else if (type === 'af') {
+                window.cachedGrading = [
+                    { grade: 'A', min: 80, max: 100, label: 'Distinction' },
+                    { grade: 'B', min: 70, max: 79, label: 'Very Good' },
+                    { grade: 'C', min: 60, max: 69, label: 'Credit' },
+                    { grade: 'D', min: 50, max: 59, label: 'Pass' },
+                    { grade: 'E', min: 40, max: 49, label: 'Low Pass' },
+                    { grade: 'F', min: 0, max: 39, label: 'Fail' }
+                ];
+            }
+            renderGradingRows();
+            window.showToast(`Applied grading preset.`);
+        }
+
+        window.saveGradingCriteria = async function() {
+            const rows = document.querySelectorAll('[id^="grading-row-"]');
+            let updated = [];
+            rows.forEach((r, idx) => {
+                updated.push({
+                    grade: document.getElementById(`g-grade-${idx}`).value.trim(),
+                    min: Number(document.getElementById(`g-min-${idx}`).value),
+                    max: Number(document.getElementById(`g-max-${idx}`).value),
+                    label: document.getElementById(`g-label-${idx}`).value.trim()
+                });
+            });
+            window.cachedGrading = updated;
+            persistCloudCache();
+            for (let g of updated) {
+                try { await setDoc(doc(db, "grading", g.grade), g); } catch(e){}
+            }
+            window.closeModal('grading-modal');
+            window.renderAll();
+            window.showToast("Custom grading criteria saved successfully.");
+        }
+
+        // Metrics Helper for Active Scope
+        function getActiveScopeStudents() {
+            const allStudents = window.getStudents();
+            if (window.currentRole === 'teacher') {
+                if (window.currentSchool === 'ALL_ASSIGNED_SCHOOLS') {
+                    if (window.currentTeacher && window.currentTeacher.isBoss) return allStudents;
+                    const allowedSchools = (window.currentTeacher && window.currentTeacher.schools) || [];
+                    return allStudents.filter(s => allowedSchools.includes(s.school));
+                } else {
+                    return allStudents.filter(s => s.school === window.currentSchool);
+                }
+            } else {
+                return window.currentLoggedInLearner ? [window.currentLoggedInLearner] : [];
+            }
+        }
+
+        function renderMetrics() {
+            const subjects = window.getSubjects();
+            const activeSubEl = document.getElementById('stat-active-subjects');
+            if (activeSubEl) activeSubEl.innerText = subjects.length;
+
+            if (window.currentRole === 'teacher') {
+                const students = getActiveScopeStudents();
+                let totalMeanSum = 0, topTierCount = 0;
+                const topGrade = window.getGrading()[0]?.grade;
+
+                students.forEach(s => {
+                    let subSum = 0;
+                    subjects.forEach(sub => {
+                        subSum += Number(s.scores?.[sub.code] || 0);
+                    });
+                    const avg = subjects.length ? subSum / subjects.length : 0;
+                    totalMeanSum += avg;
+                    if (window.computeGrade(avg) === topGrade) topTierCount++;
+                });
+                const count = students.length;
+                document.getElementById('stat-metric-1').innerText = count;
+                document.getElementById('stat-mean-score').innerText = count ? (totalMeanSum / count).toFixed(1) + '%' : '0.0%';
+                document.getElementById('stat-distinction-rate').innerText = count ? Math.round((topTierCount / count) * 100) + '%' : '0%';
+            } else if (window.currentLoggedInLearner) {
+                const s = window.currentLoggedInLearner;
+                let subSum = 0;
+                subjects.forEach(sub => {
+                    subSum += Number(s.scores?.[sub.code] || 0);
+                });
+                const avg = subjects.length ? (subSum / subjects.length).toFixed(1) : '0.0';
+                document.getElementById('stat-metric-1').innerText = `${avg}%`;
+                document.getElementById('stat-mean-score').innerText = `${avg}%`;
+                const grade = window.computeGrade(Number(avg));
+                document.getElementById('stat-distinction-rate').innerText = grade;
+            }
+        }
+
+        window.switchChartMetric = function(metric) {
+            window.activeChartMetric = metric;
+            const btnClass = document.getElementById('chart-btn-class');
+            const btnSchool = document.getElementById('chart-btn-school');
+            if (!btnClass || !btnSchool) return;
+            if (metric === 'class') {
+                btnClass.className = "px-3 py-1.5 rounded-lg bg-[#FF007F] text-white transition cursor-pointer";
+                btnSchool.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
+                document.getElementById('chart-subtitle').innerText = "Comparative Class Mean Scores";
+            } else {
+                btnSchool.className = "px-3 py-1.5 rounded-lg bg-[#FF007F] text-white transition cursor-pointer";
+                btnClass.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition cursor-pointer";
+                document.getElementById('chart-subtitle').innerText = "Comparative School Mean Scores";
+            }
+            window.renderChart();
+        };
+
+        window.renderChart = function() {
+            const container = document.getElementById('chart-container');
+            const legendBox = document.getElementById('chart-legend-box');
+            if (!container || !legendBox) return;
+
+            const subjects = window.getSubjects();
+            const colors = ['#FF007F', '#38bdf8', '#fbbf24', '#34d399', '#a78bfa', '#f43f5e'];
+
+            legendBox.innerHTML = subjects.map((sub, idx) => `
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background-color: ${colors[idx % colors.length]}"></span> ${escapeAttr(sub.name)}</span>
+            `).join('');
+
+            const students = getActiveScopeStudents();
+
+            if (window.currentRole === 'teacher') {
+                let categories = [];
+                if (window.activeChartMetric === 'class') {
+                    const classes = ['S.4 O-Level', 'S.5 A-Level', 'S.6 A-Level'];
+                    categories = classes.map(cls => {
+                        const group = students.filter(s => s.cls === cls);
+                        let subMeans = {};
+                        subjects.forEach(sub => {
+                            const sum = group.reduce((acc, cur) => acc + Number(cur.scores?.[sub.code] || 0), 0);
+                            subMeans[sub.code] = group.length ? Math.round(sum / group.length) : 0;
+                        });
+                        return { label: cls, means: subMeans };
+                    });
+                } else {
+                    const schools = window.currentSchool === 'ALL_ASSIGNED_SCHOOLS'
+                        ? (window.currentTeacher && window.currentTeacher.isBoss ? window.getSchools() : ((window.currentTeacher && window.currentTeacher.schools) || []))
+                        : [window.currentSchool];
+                    categories = schools.map(sch => {
+                        const group = students.filter(s => s.school === sch);
+                        let subMeans = {};
+                        subjects.forEach(sub => {
+                            const sum = group.reduce((acc, cur) => acc + Number(cur.scores?.[sub.code] || 0), 0);
+                            subMeans[sub.code] = group.length ? Math.round(sum / group.length) : 0;
+                        });
+                        const shortName = sch.length > 14 ? sch.substring(0, 12) + '...' : sch;
+                        return { label: shortName, means: subMeans };
+                    });
+                }
+
+                container.innerHTML = categories.map(cat => `
+                    <div class="flex flex-col items-center gap-2 h-full justify-end flex-1 max-w-[120px]">
+                        <div class="flex items-end gap-1 w-full justify-center h-48 pb-2">
+                            ${subjects.map((sub, sIdx) => {
+                                const val = cat.means[sub.code] || 0;
+                                const col = colors[sIdx % colors.length];
+                                return `
+                                    <div class="w-4 bg-gradient-to-t rounded-t-lg relative group shadow-lg" style="background-image: linear-gradient(to top, ${col}, #1e293b); height: ${val}%;">
+                                        <span class="absolute -top-7 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold text-white bg-[#1C2541] px-1 py-0.5 rounded opacity-0 group-hover:opacity-100 transition shadow">${escapeAttr(sub.code)}:${val}%</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <span class="text-[10px] font-extrabold text-slate-300 truncate w-full text-center">${escapeAttr(cat.label)}</span>
+                    </div>
+                `).join('');
+            } else if (window.currentLoggedInLearner) {
+                const s = window.currentLoggedInLearner;
+                container.innerHTML = `
+                    <div class="flex items-center justify-around w-full h-full pb-4 pt-4 overflow-x-auto gap-4">
+                        ${subjects.map((sub, sIdx) => {
+                            const val = Number(s.scores?.[sub.code] || 0);
+                            const col = colors[sIdx % colors.length];
+                            return `
+                                <div class="flex flex-col items-center gap-2 h-full justify-end min-w-[90px] flex-1">
+                                    <div class="flex items-end gap-1 w-full justify-center h-40">
+                                        <div class="w-8 rounded-t-lg relative group shadow-lg" style="background-color: ${col}; height: ${val}%">
+                                            <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold text-white bg-[#1C2541] px-1 rounded opacity-0 group-hover:opacity-100 transition">${val}%</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-slate-300 text-center truncate w-full">${escapeAttr(sub.name)}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function renderSpotlight() {
+            const container = document.getElementById('spotlight-content-box');
+            if (!container) return;
+            const subjects = window.getSubjects();
+
+            if (window.currentRole === 'teacher') {
+                const students = getActiveScopeStudents();
+                const scored = students.map(s => {
+                    let sum = 0;
+                    subjects.forEach(sub => sum += Number(s.scores?.[sub.code] || 0));
+                    const avg = subjects.length ? sum / subjects.length : 0;
+                    return { ...s, avg };
+                }).sort((a, b) => b.avg - a.avg).slice(0, 4);
+
+                if (!scored.length) {
+                    container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 font-medium">No records available.</p>';
+                    return;
+                }
+
+                container.innerHTML = scored.map((s, idx) => `
+                    <div class="bg-[#0B132B] border border-[#3A506B] p-3.5 rounded-2xl flex items-center justify-between gap-3 shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-xl bg-[#FF007F]/20 border border-[#FF007F]/40 flex items-center justify-center text-xs font-black text-[#FF007F]">#${idx + 1}</div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white">${escapeAttr(s.name)}</h4>
+                                <p class="text-[10px] text-slate-400">${escapeAttr(s.school)} • ${escapeAttr(s.cls)}</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs font-black text-emerald-400">${s.avg.toFixed(1)}%</span>
+                    </div>
+                `).join('');
+            } else if (window.currentLoggedInLearner) {
+                const s = window.currentLoggedInLearner;
+                container.innerHTML = `
+                    <div class="bg-[#0B132B] border border-[#3A506B] p-5 rounded-2xl space-y-3 shadow-inner">
+                        <div class="flex items-center gap-2 text-[#FF007F] font-black text-xs uppercase tracking-wider">
+                            <i data-lucide="award" class="w-4 h-4"></i> Teacher Commentary &amp; Feedback
+                        </div>
+                        <p class="text-xs text-slate-200 leading-relaxed font-medium">${escapeAttr(s.comment || 'No specific commentary recorded yet.')}</p>
+                        <div class="pt-2 border-t border-[#3A506B] flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Access Code: <strong class="text-white font-mono">${escapeAttr(s.code)}</strong></span>
+                            <span class="text-emerald-400 font-bold">Verified Secure</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderMarkSheet() {
+            const students = getActiveScopeStudents();
+            const subjects = window.getSubjects();
+            const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+            const classFilter = document.getElementById('filter-class')?.value || 'all';
+
+            const thead = document.getElementById('marksheet-thead');
+            const tbody = document.getElementById('marksheet-tbody');
+            if (!tbody) return;
+
+            if (window.currentRole === 'teacher') {
+                if (thead) {
+                    let thHtml = `<tr>
+                        <th class="p-3.5">Learner Name</th>
+                        <th class="p-3.5">Class</th>
+                        <th class="p-3.5">School</th>
+                        <th class="p-3.5">Access Code</th>`;
+                    subjects.forEach(sub => {
+                        thHtml += `<th class="p-3.5">${escapeAttr(sub.code)}</th>`;
+                    });
+                    thHtml += `<th class="p-3.5">Average</th><th class="p-3.5">Grade</th><th id="table-header-action" class="p-3.5 text-right">Actions</th></tr>`;
+                    thead.innerHTML = thHtml;
+                }
+
+                const filtered = students.filter(s => {
+                    const matchQuery = s.name.toLowerCase().includes(query);
+                    const matchClass = classFilter === 'all' || s.cls === classFilter;
+                    return matchQuery && matchClass;
+                });
+
+                if (!filtered.length) {
+                    tbody.innerHTML = `<tr><td colspan="${5 + subjects.length}" class="p-8 text-center text-slate-500 font-medium">No learner records found in active scope. Click 'Add Learner' above to register learners &amp; generate access codes.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(s => {
+                    let sum = 0;
+                    subjects.forEach(sub => sum += Number(s.scores?.[sub.code] || 0));
+                    const avg = subjects.length ? (sum / subjects.length).toFixed(1) : '0.0';
+                    const grade = window.computeGrade(Number(avg));
+
+                    let rowHtml = `<tr class="hover:bg-[#0B132B]/40 transition">
+                        <td class="p-3.5 font-bold text-white">${escapeAttr(s.name)}</td>
+                        <td class="p-3.5 text-slate-400 font-medium">${escapeAttr(s.cls)}</td>
+                        <td class="p-3.5 text-slate-300 font-semibold">${escapeAttr(s.school)}</td>
+                        <td class="p-3.5">
+                            <button type="button" onclick="copyTextToClipboard('${escapeJsStr(s.code)}', 'Learner Code')" class="inline-flex items-center gap-1.5 font-mono font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded-lg cursor-pointer transition" title="Click to copy code">
+                                <span>${escapeAttr(s.code)}</span>
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                            </button>
+                        </td>`;
+                    subjects.forEach(sub => {
+                        const score = s.scores?.[sub.code] || 0;
+                        rowHtml += `<td class="p-3.5 font-mono text-white font-bold">${score}%</td>`;
+                    });
+                    rowHtml += `
+                        <td class="p-3.5 font-mono text-[#FF007F] font-black">${avg}%</td>
+                        <td class="p-3.5"><span class="px-3 py-1 rounded-xl text-[10px] font-black border text-emerald-400 bg-emerald-950/50 border-emerald-500/30">${escapeAttr(grade)}</span></td>
+                        <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
+                            <button type="button" onclick="openReportCard('${escapeJsStr(s.id)}')" class="px-2 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 cursor-pointer" title="Report Card">Report</button>
+                            <button type="button" onclick="openAnalysisModal('${escapeJsStr(s.id)}')" class="px-2 py-1.5 rounded-xl text-[11px] font-bold bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 border border-amber-500/30 cursor-pointer" title="Exam Sets">Sets</button>
+                            <button type="button" onclick="openCommentModal('${escapeJsStr(s.id)}')" class="px-2 py-1.5 rounded-xl text-[11px] font-bold bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/30 cursor-pointer" title="Comment">Comment</button>
+                            <button type="button" onclick="openEditStudentModal('${escapeJsStr(s.id)}')" class="px-2 py-1.5 rounded-xl text-[11px] font-bold bg-sky-600/20 hover:bg-sky-600/40 text-sky-300 border border-sky-500/30 cursor-pointer" title="Edit">Edit</button>
+                            <button type="button" onclick="deleteStudent('${escapeJsStr(s.id)}')" class="px-2 py-1.5 rounded-xl text-[11px] font-bold bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 cursor-pointer" title="Delete">Del</button>
+                        </td>
+                    </tr>`;
+                    return rowHtml;
+                }).join('');
+            } else if (window.currentLoggedInLearner) {
+                const s = window.currentLoggedInLearner;
+                if (thead) {
+                    let thHtml = `<tr>
+                        <th class="p-3.5">Learner Name</th>
+                        <th class="p-3.5">Class</th>
+                        <th class="p-3.5">School</th>
+                        <th class="p-3.5">Access Code</th>`;
+                    subjects.forEach(sub => {
+                        thHtml += `<th class="p-3.5">${escapeAttr(sub.code)}</th>`;
+                    });
+                    thHtml += `<th class="p-3.5">Average</th><th class="p-3.5">Grade</th></tr>`;
+                    thead.innerHTML = thHtml;
+                }
+
+                let sum = 0;
+                subjects.forEach(sub => sum += Number(s.scores?.[sub.code] || 0));
+                const avg = subjects.length ? (sum / subjects.length).toFixed(1) : '0.0';
+                const grade = window.computeGrade(Number(avg));
+
+                let rowHtml = `<tr class="bg-[#FF007F]/5">
+                    <td class="p-4 font-bold text-white text-sm">${escapeAttr(s.name)} <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded ml-2 font-extrabold">Verified Learner</span></td>
+                    <td class="p-4 text-slate-300 font-medium">${escapeAttr(s.cls)}</td>
+                    <td class="p-4 text-slate-300 font-medium">${escapeAttr(s.school)}</td>
+                    <td class="p-4 font-mono font-black text-amber-300">${escapeAttr(s.code)}</td>`;
+                subjects.forEach(sub => {
+                    const score = s.scores?.[sub.code] || 0;
+                    rowHtml += `<td class="p-4 font-mono text-white font-bold text-sm">${score}%</td>`;
+                });
+                rowHtml += `
+                    <td class="p-4 font-mono text-[#FF007F] font-black text-sm">${avg}%</td>
+                    <td class="p-4"><span class="px-3.5 py-1.5 rounded-xl text-xs font-black border text-emerald-400 bg-emerald-950/50 border-emerald-500/30">${escapeAttr(grade)}</span></td>
+                </tr>
+                <tr>
+                    <td colspan="${4 + subjects.length + 2}" class="p-4 text-center space-x-3">
+                        <button type="button" onclick="openReportCard('${escapeJsStr(s.id)}')" class="bg-[#FF007F] hover:bg-[#e0006e] text-white px-5 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer shadow-lg inline-flex items-center gap-2">
+                            <i data-lucide="award" class="w-4 h-4"></i> View Official Report Card
+                        </button>
+                        <button type="button" onclick="openAnalysisModal('${escapeJsStr(s.id)}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-5 py-2.5 rounded-2xl text-xs font-bold transition cursor-pointer shadow-lg inline-flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-4 h-4 text-amber-400"></i> Exam Sets Breakdown
+                        </button>
+                    </td>
+                </tr>`;
+                tbody.innerHTML = rowHtml;
+            }
+            window.safeCreateIcons();
+        }
+
+        // Examination Set Scores Modal & Handlers
+        window.openAnalysisModal = function(id) {
+            const s = window.getStudents().find(item => item.id === id);
+            if (!s) return;
+            document.getElementById('exam-student-id').value = s.id;
+            document.getElementById('modal-analysis-name').innerText = s.name;
+            document.getElementById('modal-analysis-meta').innerText = `${s.cls} • ${s.school}`;
+            document.getElementById('modal-avatar-init').innerText = s.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+
+            const logFormBox = document.getElementById('log-exam-form-box');
+            if (logFormBox) {
+                if (window.currentRole === 'teacher') logFormBox.classList.remove('hidden');
+                else logFormBox.classList.add('hidden');
+            }
+
+            const esSelect = document.getElementById('exam-set-select');
+            const subSelect = document.getElementById('exam-sub-select');
+            if (esSelect) esSelect.innerHTML = window.getExamSets().map(es => `<option value="${escapeAttr(es.code)}">${escapeAttr(es.name)} (${escapeAttr(es.code)})</option>`).join('');
+            if (subSelect) subSelect.innerHTML = window.getSubjects().map(sub => `<option value="${escapeAttr(sub.code)}">${escapeAttr(sub.name)} (${escapeAttr(sub.code)})</option>`).join('');
+
+            renderExamSetsHistoryTable(s);
+            document.getElementById('analysis-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        function renderExamSetsHistoryTable(s) {
+            const tbody = document.getElementById('exam-sets-history-tbody');
+            const examSetsMap = {};
+            window.getExamSets().forEach(es => examSetsMap[es.code] = es.name);
+            const subjectsMap = {};
+            window.getSubjects().forEach(sub => subjectsMap[sub.code] = sub.name);
+
+            const list = s.examSetScores && s.examSetScores.length ? s.examSetScores : [];
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-500 font-medium">No examination set scores logged yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((item, idx) => {
+                const esName = examSetsMap[item.setCode] || item.setCode;
+                const subName = subjectsMap[item.subCode] || item.subCode;
+                return `
+                    <tr>
+                        <td class="p-3 font-bold text-white">${escapeAttr(esName)}</td>
+                        <td class="p-3 text-slate-300">${escapeAttr(subName)}</td>
+                        <td class="p-3 font-mono font-bold text-[#FF007F]">${item.score}%</td>
+                        <td class="p-3 text-right">
+                            ${window.currentRole === 'teacher' ? `<button type="button" onclick="deleteExamSetScore('${escapeJsStr(s.id)}', ${idx})" class="text-rose-400 hover:text-rose-300 font-bold text-[11px] cursor-pointer">Remove</button>` : '<span class="text-slate-500">—</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.handleAddExamSetScore = async function(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('exam-student-id').value;
+            const setCode = document.getElementById('exam-set-select').value;
+            const subCode = document.getElementById('exam-sub-select').value;
+            const score = Number(document.getElementById('exam-score-val').value);
+
+            const student = window.cachedStudents.find(s => s.id === studentId);
+            if (!student) return;
+
+            if (!student.examSetScores) student.examSetScores = [];
+            student.examSetScores.push({ setCode, subCode, score });
+
+            persistCloudCache();
+            try { await setDoc(doc(db, "students", student.id), student); } catch(e){}
+
+            document.getElementById('exam-score-val').value = '';
+            renderExamSetsHistoryTable(student);
+            window.renderAll();
+            window.showToast("Exam set score logged successfully.");
+        }
+
+        window.deleteExamSetScore = async function(studentId, scoreIdx) {
+            const student = window.cachedStudents.find(s => s.id === studentId);
+            if (!student || !student.examSetScores) return;
+
+            student.examSetScores.splice(scoreIdx, 1);
+            persistCloudCache();
+            try { await setDoc(doc(db, "students", student.id), student); } catch(e){}
+
+            renderExamSetsHistoryTable(student);
+            window.renderAll();
+            window.showToast("Exam set score removed.");
+        }
+
+        window.openCommentModal = function(id) {
+            const s = window.getStudents().find(item => item.id === id);
+            if (!s) return;
+            document.getElementById('comment-student-id').value = s.id;
+            document.getElementById('comment-modal-learner-name').innerText = `Feedback for ${s.name}`;
+            document.getElementById('input-teacher-comment').value = s.comment || '';
+            document.getElementById('comment-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        window.handleSaveComment = async function(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('comment-student-id').value;
+            const comment = document.getElementById('input-teacher-comment').value.trim();
+
+            const student = window.cachedStudents.find(s => s.id === studentId);
+            if (!student) return;
+
+            student.comment = comment;
+            persistCloudCache();
+            try { await setDoc(doc(db, "students", student.id), student); } catch(e){}
+
+            window.closeModal('comment-modal');
+            window.renderAll();
+            window.showToast("Teacher commentary saved.");
+        }
+
+        function computeNcdcCompetency(avg, isSubsidiary = false) {
+            if (isSubsidiary) {
+                if (avg >= 79) return { grade: 'A', level: 'EXCEPTIONAL', pts: 1 };
+                if (avg >= 69) return { grade: 'B', level: 'OUTSTANDING', pts: 1 };
+                if (avg >= 49) return { grade: 'C', level: 'SATISFACTORY', pts: 1 };
+                if (avg >= 29) return { grade: 'D', level: 'MODERATE', pts: 0 };
+                return { grade: 'E', level: 'BASIC', pts: 0 };
+            }
+            if (avg >= 79) return { grade: 'A', level: 'EXCEPTIONAL', pts: 5 };
+            if (avg >= 69) return { grade: 'B', level: 'OUTSTANDING', pts: 4 };
+            if (avg >= 49) return { grade: 'C', level: 'SATISFACTORY', pts: 3 };
+            if (avg >= 29) return { grade: 'D', level: 'MODERATE', pts: 2 };
+            return { grade: 'E', level: 'BASIC', pts: 1 };
+        }
+
+        window.openReportCard = function(id) {
+            const s = window.getStudents().find(item => item.id === id);
+            if (!s) return;
+
+            const schoolUpper = (s.school || 'KABUWOKO SECONDARY SCHOOL').toUpperCase();
+            const crestInitials = schoolUpper.split(/\s+/).map(w => w[0]).join('').substring(0, 3) || 'AG';
+            document.getElementById('rc-crest-initials').innerText = crestInitials;
+            document.getElementById('rc-school-name').innerText = schoolUpper;
+            document.getElementById('rc-footer-copyright').innerHTML = `&copy; 2026 ${escapeAttr(schoolUpper)} • Official Academic Record`;
+
+            const isOLevel = (s.cls || '').toUpperCase().includes('O-LEVEL') || (s.cls || '').toUpperCase().includes('S.1') || (s.cls || '').toUpperCase().includes('S.2') || (s.cls || '').toUpperCase().includes('S.3') || (s.cls || '').toUpperCase().includes('S.4');
+            document.getElementById('rc-report-banner-title').innerText = `${isOLevel ? 'O-LEVEL' : 'A-LEVEL'} STUDENT REPORT — TERM 3 - 2026`;
+
+            document.getElementById('rc-name').innerText = (s.name || '').toUpperCase();
+            document.getElementById('rc-gender').innerText = (s.gender || 'FEMALE').toUpperCase();
+            document.getElementById('rc-class').innerText = (s.cls || 'S.6 A-LEVEL').toUpperCase();
+            document.getElementById('rc-code').innerText = (s.code || '').toUpperCase();
+
+            const subjects = window.getSubjects();
+            const comboText = subjects.map(sub => sub.name.replace(/\s+P\d+.*$/i, '')).join(' | ');
+            document.getElementById('rc-combination-bar').innerText = `Combination: ${comboText}`;
+
+            const teacherName = window.currentTeacher ? window.currentTeacher.name : 'Tr. Sembusi Muhamad';
+            const teacherInit = teacherName.replace(/^Tr\.\s*/i, '').split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SM';
+
+            const thead = document.getElementById('rc-perf-thead');
+            thead.innerHTML = `
+                <tr class="border-b border-black">
+                    <th rowspan="2" class="border-r border-black p-1.5 text-left">SUBJECT</th>
+                    <th colspan="2" class="border-r border-black py-1 px-1.5">MOT</th>
+                    <th colspan="2" class="border-r border-black py-1 px-1.5">EOT</th>
+                    <th rowspan="2" class="border-r border-black p-1.5">AVG</th>
+                    <th rowspan="2" class="border-r border-black p-1.5">GRADE</th>
+                    <th rowspan="2" class="border-r border-black p-1.5">LEVEL</th>
+                    <th rowspan="2" class="border-r border-black p-1.5">PTS</th>
+                    <th rowspan="2" class="p-1.5">INIT.</th>
+                </tr>
+                <tr class="border-b border-black bg-slate-100 text-[9px]">
+                    <th class="border-r border-black py-0.5 px-1.5">P1</th>
+                    <th class="border-r border-black py-0.5 px-1.5">P2</th>
+                    <th class="border-r border-black py-0.5 px-1.5">P1</th>
+                    <th class="border-r border-black py-0.5 px-1.5">P2</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('rc-perf-tbody');
+            let rowsHtml = '';
+            let totalSum = 0;
+            let totalPoints = 0;
+            let maxPossiblePoints = 0;
+
+            subjects.forEach(sub => {
+                const subNameClean = sub.name.replace(/\s+P\d+.*$/i, '').toUpperCase();
+                const isSub = /GENERAL PAPER|SUBSIDIARY|ICT|SUB-MATH/i.test(sub.name);
+                maxPossiblePoints += isSub ? 1 : 5;
+
+                const subSets = s.examSetScores ? s.examSetScores.filter(x => x.subCode === sub.code) : [];
+                const motEntry = subSets.find(x => x.setCode === 'MOT' || x.setCode === 'BOT');
+                const eotEntry = subSets.find(x => x.setCode === 'EOT' || x.setCode === 'MOCK');
+                const pracEntry = subSets.find(x => x.setCode === 'PRAC');
+
+                const baseTermScore = Number(s.scores?.[sub.code] || 0);
+                const motP1 = motEntry ? Number(motEntry.score) : (baseTermScore > 0 ? baseTermScore : null);
+                const motP2 = pracEntry ? Number(pracEntry.score) : null;
+                const eotP1 = eotEntry ? Number(eotEntry.score) : (baseTermScore > 0 ? baseTermScore : null);
+                const eotP2 = null;
+
+                const validScores = [motP1, motP2, eotP1, eotP2].filter(v => v !== null && !isNaN(v));
+                const avgVal = validScores.length > 0
+                    ? validScores.reduce((a, b) => a + b, 0) / validScores.length
+                    : baseTermScore;
+
+                totalSum += avgVal;
+                const comp = computeNcdcCompetency(avgVal, isSub);
+                totalPoints += comp.pts;
+
+                const fmtScore = (val) => (val === null || val === undefined) ? '<span class="text-slate-400">—</span>' : val;
+                const avgDisplay = Number.isInteger(avgVal) ? avgVal : avgVal.toFixed(1);
+
+                rowsHtml += `
+                    <tr class="text-center font-semibold">
+                        <td class="border-r border-black p-1.5 text-left font-black uppercase">${escapeAttr(subNameClean)}</td>
+                        <td class="border-r border-black p-1.5 font-mono">${fmtScore(motP1)}</td>
+                        <td class="border-r border-black p-1.5 font-mono">${fmtScore(motP2)}</td>
+                        <td class="border-r border-black p-1.5 font-mono">${fmtScore(eotP1)}</td>
+                        <td class="border-r border-black p-1.5 font-mono">${fmtScore(eotP2)}</td>
+                        <td class="border-r border-black p-1.5 font-mono font-black">${avgDisplay}</td>
+                        <td class="border-r border-black p-1.5 font-black">${comp.grade}</td>
+                        <td class="border-r border-black p-1.5 uppercase text-[9px] font-bold">${comp.level}</td>
+                        <td class="border-r border-black p-1.5 font-mono font-black">${comp.pts}</td>
+                        <td class="p-1.5 font-bold uppercase">${escapeAttr(teacherInit)}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rowsHtml;
+
+            const displayMaxPts = Math.max(maxPossiblePoints, 17);
+            const tfoot = document.getElementById('rc-perf-tfoot');
+            tfoot.innerHTML = `
+                <tr class="border-b border-black">
+                    <td colspan="8" class="border-r border-black p-1.5 text-left uppercase">GRAND TOTAL POINTS (OUT OF ${displayMaxPts})</td>
+                    <td class="border-r border-black p-1.5 text-center font-mono text-xs font-black">${totalPoints}</td>
+                    <td class="p-1.5"></td>
+                </tr>
+                <tr class="bg-white font-bold text-[9px]">
+                    <td colspan="5" class="p-1.5 text-left">Subjects - ${subjects.length}</td>
+                    <td colspan="5" class="p-1.5 text-right uppercase">
+                        THIS TERM ENDS ON: <span class="font-black">27/11/2026</span> &nbsp;|&nbsp; NEXT TERM BEGINS ON: <span class="font-black">31/01/2027</span>
+                    </td>
+                </tr>
+            `;
+
+            const overallAvg = subjects.length ? (totalSum / subjects.length) : 0;
+            const overallComp = computeNcdcCompetency(overallAvg, false);
+            document.getElementById('rc-aggregate').innerText = `${overallAvg.toFixed(1)}% (GRADE ${overallComp.grade} — ${overallComp.level})`;
+
+            const defaultTeacherRemark = overallAvg >= 70
+                ? 'Commendable scientific mastery and analytical rigor demonstrated across subject papers. Maintain this standard next term.'
+                : 'Fair attempt, adjust your reading, concentration and research for better scores across all subject papers next term.';
+            const headteacherRemark = overallAvg >= 70
+                ? 'Very good academic progress. Keep up the discipline, laboratory focus, and consistent hard work.'
+                : 'Fair performance. Work harder, improve your concentration, reading and research for better results next term.';
+
+            document.getElementById('rc-comment').innerText = s.comment || defaultTeacherRemark;
+            document.getElementById('rc-headteacher-comment').innerText = headteacherRemark;
+            document.getElementById('rc-teacher-sign').innerText = teacherName;
+
+            document.getElementById('reportcard-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        // Student CRUD & Dynamic Inputs
+        window.generateRandomCode = function() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const input = document.getElementById('input-code');
+            if (input) input.value = code;
+        }
+
+        function populateStudentModalSchoolDropdown() {
+            const select = document.getElementById('input-school-select');
+            if (!select) return;
+            const schools = window.currentTeacher && window.currentTeacher.isBoss ? window.getSchools() : ((window.currentTeacher && window.currentTeacher.schools) || window.getSchools());
+            const currentActive = window.currentSchool === 'ALL_ASSIGNED_SCHOOLS' ? schools[0] : window.currentSchool;
+            select.innerHTML = schools.map(s => `<option value="${escapeAttr(s)}" ${s === currentActive ? 'selected' : ''}>${escapeAttr(s)}</option>`).join('');
+        }
+
+        function renderStudentModalSubjectInputs(existingScores = {}) {
+            const container = document.getElementById('student-modal-subjects-inputs');
+            if (!container) return;
+            const subjects = window.getSubjects();
+            container.innerHTML = subjects.map(sub => {
+                const val = existingScores[sub.code] !== undefined ? existingScores[sub.code] : '';
+                return `
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-300 mb-1">${escapeAttr(sub.name)} (${escapeAttr(sub.code)}) %</label>
+                        <input type="number" min="0" max="100" required id="sub-score-${escapeAttr(sub.code)}" value="${val}" placeholder="80" class="w-full bg-[#0B132B] border border-[#3A506B] rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-[#FF007F]">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.openAddStudentModal = function() {
+            document.getElementById('modal-title').innerText = "Add Learner & Generate Access Code";
+            document.getElementById('student-id').value = '';
+            document.getElementById('input-name').value = '';
+            const genderEl = document.getElementById('input-gender');
+            if (genderEl) genderEl.value = 'FEMALE';
+            populateStudentModalSchoolDropdown();
+            renderStudentModalSubjectInputs({});
+            window.generateRandomCode();
+            document.getElementById('student-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        window.openEditStudentModal = function(id) {
+            const s = window.getStudents().find(item => item.id === id);
+            if (!s) return;
+            document.getElementById('modal-title').innerText = "Edit Learner Record & Scores";
+            document.getElementById('student-id').value = s.id;
+            document.getElementById('input-name').value = s.name;
+            const genderEl = document.getElementById('input-gender');
+            if (genderEl) genderEl.value = s.gender || 'FEMALE';
+            document.getElementById('input-class').value = s.cls;
+            populateStudentModalSchoolDropdown();
+            document.getElementById('input-school-select').value = s.school;
+            renderStudentModalSubjectInputs(s.scores || {});
+            document.getElementById('input-code').value = s.code;
+            document.getElementById('student-modal').classList.remove('hidden');
+            window.safeCreateIcons();
+        }
+
+        window.handleSaveStudent = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('student-id').value;
+            const name = document.getElementById('input-name').value.trim();
+            const gender = document.getElementById('input-gender')?.value || 'FEMALE';
+            const cls = document.getElementById('input-class').value;
+            const school = document.getElementById('input-school-select').value;
+            const code = document.getElementById('input-code').value.trim().toUpperCase();
+
+            const subjects = window.getSubjects();
+            let scores = {};
+            subjects.forEach(sub => {
+                const inputEl = document.getElementById(`sub-score-${sub.code}`);
+                scores[sub.code] = inputEl ? Number(inputEl.value) : 0;
+            });
+
+            if (id) {
+                window.cachedStudents = window.cachedStudents.map(s => s.id === id ? { ...s, name, gender, cls, school, scores, code } : s);
+            } else {
+                const newRec = {
+                    id: Date.now().toString(),
+                    name,
+                    gender,
+                    cls,
+                    school,
+                    scores,
+                    code,
+                    comment: 'Fair attempt, adjust your reading, concentration and research for better scores across all subject papers next term.',
+                    examSetScores: []
+                };
+                window.cachedStudents.push(newRec);
+            }
+
+            persistCloudCache();
+            try {
+                const target = window.cachedStudents.find(s => s.id === (id || window.cachedStudents[window.cachedStudents.length - 1].id));
+                await setDoc(doc(db, "students", target.id), target);
+            } catch(e){}
+
+            window.closeModal('student-modal');
+            window.renderAll();
+            window.showToast(`Learner "${name}" saved at ${school} with access code ${code}.`);
+        }
+
+        window.deleteStudent = function(id) {
+            window.openConfirmModal("Delete Learner Record", "Are you sure you want to permanently remove this learner and all their records?", async () => {
+                window.cachedStudents = window.cachedStudents.filter(s => s.id !== id);
+                persistCloudCache();
+                try { await deleteDoc(doc(db, "students", id)); } catch(e){}
+                window.renderAll();
+                window.showToast("Learner record deleted.");
+            });
+        }
+
+        window.exportMarkSheetCSV = function() {
+            const students = getActiveScopeStudents();
+            const subjects = window.getSubjects();
+            if (!students.length) {
+                window.showToast("No records available to export.");
+                return;
+            }
+            let csv = "Learner Name,Class Level,School,Access Code,";
+            subjects.forEach(sub => csv += `${sub.name} (${sub.code}) (%),`);
+            csv += "Average (%),Grade,Teacher Comment\n";
+
+            students.forEach(s => {
+                let sum = 0;
+                csv += `"${s.name}","${s.cls}","${s.school}","${s.code}",`;
+                subjects.forEach(sub => {
+                    const sc = s.scores?.[sub.code] || 0;
+                    sum += Number(sc);
+                    csv += `${sc},`;
+                });
+                const avg = subjects.length ? (sum / subjects.length).toFixed(1) : '0.0';
+                const grade = window.computeGrade(Number(avg));
+                csv += `${avg},"${grade}","${s.comment || ''}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `Science_MarkSheet.csv`);
+            a.click();
+            window.showToast("Mark sheet exported successfully.");
+        }
+
+        function initPlatform() {
+            hydrateFromLocalCacheAndSession();
+            populateLoginSchoolDropdown();
+
+            const tabLearner = document.getElementById('auth-tab-learner');
+            const tabTeacher = document.getElementById('auth-tab-teacher');
+            if (tabLearner) tabLearner.addEventListener('click', () => window.switchAuthMode('learner'));
+            if (tabTeacher) tabTeacher.addEventListener('click', () => window.switchAuthMode('teacher'));
+
+            const btnClass = document.getElementById('chart-btn-class');
+            const btnSchool = document.getElementById('chart-btn-school');
+            if (btnClass) btnClass.addEventListener('click', () => window.switchChartMetric('class'));
+            if (btnSchool) btnSchool.addEventListener('click', () => window.switchChartMetric('school'));
+
+            loadCloudData();
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initPlatform);
+        } else {
+            initPlatform();
+        }
+    </script>
+</body>
+</html>
