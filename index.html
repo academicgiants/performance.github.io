@@ -60,6 +60,7 @@
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF007F] to-rose-400 text-white flex items-center justify-center mx-auto font-black text-xl shadow-lg shadow-[#FF007F]/30">AG</div>
                 <h2 class="text-xl font-black text-white">Science Analytics Suite</h2>
                 <p class="text-xs text-slate-400">Multi-School Continuous Science Intelligence Platform</p>
+                <p class="text-[10px] text-amber-300/90 font-bold uppercase tracking-wider pt-1">Designed &amp; Programmed by 0751341896 SURGEON</p>
             </div>
 
             <!-- Login Mode Tabs -->
@@ -657,7 +658,7 @@
 
         <footer class="glass-panel border-t border-[#3A506B] py-6 px-6 text-center text-xs text-slate-400 space-y-2 mt-auto shadow-2xl">
             <p><strong>SCIENCE ANALYTICS SUITE</strong> &copy; 2026 | Multi-School Continuous Science Intelligence Platform</p>
-            <p class="font-medium">Designed for Science Teachers • Live Firebase Firestore Cloud Sync</p>
+            <p class="font-medium text-amber-300/90">Designed &amp; Programmed by 0751341896 SURGEON • Live Firebase Cloud Sync</p>
         </footer>
     </div>
 
@@ -799,7 +800,6 @@
                 if (!tSnap.empty) {
                     window.cachedTeachers = tSnap.docs.map(d => {
                         const data = d.data();
-                        // Normalize schools array/string
                         let schools = data.schools || (data.school ? [data.school] : window.cachedSchools);
                         return { id: d.id, ...data, schools };
                     });
@@ -1801,3 +1801,4 @@
     </script>
 </body>
 </html>
+
